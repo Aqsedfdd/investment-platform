@@ -613,6 +613,11 @@
                         <p id="profileCardEmail" class="amount-font text-xs text-gray-400">---</p>
                         <span id="profileCardId" class="amount-font inline-block mt-1 px-3 py-1 rounded-xl bg-orange-500/10 border border-orange-500/30 text-[#ff9900] text-[11px]">ID: ---</span>
                     </div>
+                    <div id="profileLocationBox" class="w-full bg-[#0c0c0c] border border-sky-500/20 rounded-2xl p-3 text-[11px] text-gray-300 space-y-1">
+                        <span class="block text-sky-400 font-bold"><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="locationHeading">الموقع الجغرافي</span></span>
+                        <span id="profileLocationText" class="amount-font block" dir="ltr">---</span>
+                        <span data-i18n="locationAutoNote" class="block text-[10px] text-gray-500">يُحدَّد تلقائيًا من متصفحك</span>
+                    </div>
                 </div>
 
                 <div class="lg:col-span-7 bg-[#070707] border border-[#1a1a1a] rounded-3xl p-6 space-y-5 text-xs">
@@ -651,6 +656,24 @@
                         </div>
                         <button type="button" onclick="changeUserPassword()" data-i18n="updatePasswordBtn" class="w-full sm:w-auto px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-black rounded-xl shadow transition cursor-pointer">تحديث كلمة المرور</button>
                     </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Group Chat Page View -->
+        <main id="groupChatPageView" data-i18n-align-card="true" class="hidden flex-1 px-4 lg:px-10 py-6 overflow-y-auto pb-24 space-y-6 text-right">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#1a1a1a] pb-4">
+                <div>
+                    <h2 data-i18n="groupChatTitle" class="text-sm sm:text-base font-black text-white">المحادثة الجماعية بين العملاء</h2>
+                    <p data-i18n="groupChatSubtitle" class="text-xs text-gray-400">مساحة مشتركة لجميع العملاء لتبادل الأفكار ومناقشة الصفقات لحظياً</p>
+                </div>
+                <button type="button" onclick="switchView('clientDashboardView')" data-i18n="backHomeBtn" class="px-4 py-2 bg-[#141414] hover:bg-[#1c1c1c] text-white font-bold rounded-xl text-xs transition cursor-pointer">العودة للرئيسية</button>
+            </div>
+            <div class="bg-[#070707] border border-[#1a1a1a] rounded-3xl p-4 sm:p-5 space-y-4">
+                <div id="groupChatMessages" class="h-[420px] overflow-y-auto space-y-3 p-2 bg-[#050505] rounded-2xl border border-[#141414]"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="groupChatInput" maxlength="500" data-i18n-placeholder="groupChatPlaceholder" placeholder="اكتب رسالة للجميع..." class="flex-1 bg-[#0a0a0a] border border-[#242424] focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-white outline-none" onkeydown="if(event.key==='Enter') sendGroupChatMessage()">
+                    <button type="button" onclick="sendGroupChatMessage()" data-i18n="sendBtn" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl transition cursor-pointer">إرسال</button>
                 </div>
             </div>
         </main>
@@ -837,6 +860,14 @@
                         <i class="fa-solid fa-comments text-orange-400"></i>
                         <span data-i18n="menuSupportChat">دردش مع الإدارة</span>
                         <span id="clientUnreadMessagesBadge" class="amount-font hidden min-w-[20px] h-[20px] px-1.5 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center shadow-md">0</span>
+                    </span>
+                    <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
+                </button>
+
+                <button type="button" onclick="toggleSidebar(false); openGroupChatPage();" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-sky-500/30 rounded-2xl flex items-center justify-between text-sky-400 font-bold transition cursor-pointer">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-users text-sky-400"></i>
+                        <span data-i18n="groupChatMenu">المحادثة الجماعية</span>
                     </span>
                     <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
                 </button>
@@ -1454,7 +1485,22 @@
                 emailPlaceholder: "البريد الإلكتروني",
                 tempPasswordPlaceholder: "كلمة المرور المؤقتة",
                 capitalUsdPlaceholder: "رأس المال ($)",
-                createAccountBtn: "إنشاء الحساب"
+                createAccountBtn: "إنشاء الحساب",
+                groupChatMenu: "المحادثة الجماعية",
+                groupChatTitle: "المحادثة الجماعية بين العملاء",
+                groupChatSubtitle: "مساحة مشتركة لجميع العملاء لتبادل الأفكار ومناقشة الصفقات لحظياً",
+                groupChatPlaceholder: "اكتب رسالة للجميع...",
+                groupChatEmpty: "لا توجد رسائل بعد — كن أول من يكتب.",
+                groupChatYou: "أنت",
+                groupChatBanBlocked: "لا يمكن للحسابات المحظورة إرسال رسائل.",
+                bannedBadge: "محظور",
+                banAccountBtn: "حظر الحساب",
+                unbanAccountBtn: "إلغاء الحظر",
+                accountBannedTitle: "الحساب محظور",
+                accountBannedMsg: "تم حظر هذا الحساب من قبل إدارة المنصة. يرجى التواصل مع الدعم.",
+                locationHeading: "الموقع الجغرافي",
+                locationAutoNote: "يُحدَّد تلقائيًا من متصفحك",
+                locationUnknown: "تعذر تحديد الموقع"
             },
             en: {
                 pageTitle: "VOLTEX-Q AI - Automated Trading & Investment Platform",
@@ -1715,7 +1761,22 @@
                 emailPlaceholder: "Email Address",
                 tempPasswordPlaceholder: "Temporary Password",
                 capitalUsdPlaceholder: "Capital ($)",
-                createAccountBtn: "Create Account"
+                createAccountBtn: "Create Account",
+                groupChatMenu: "Group Chat",
+                groupChatTitle: "Clients Group Chat",
+                groupChatSubtitle: "A shared space for all clients to exchange ideas and discuss trades in real time",
+                groupChatPlaceholder: "Write a message to everyone...",
+                groupChatEmpty: "No messages yet — be the first to write.",
+                groupChatYou: "You",
+                groupChatBanBlocked: "Banned accounts cannot send messages.",
+                bannedBadge: "Banned",
+                banAccountBtn: "Ban Account",
+                unbanAccountBtn: "Unban Account",
+                accountBannedTitle: "Account Banned",
+                accountBannedMsg: "This account has been banned by the platform administration. Please contact support.",
+                locationHeading: "Location",
+                locationAutoNote: "Detected automatically from your browser",
+                locationUnknown: "Location unavailable"
             }
         };
 
@@ -2710,6 +2771,10 @@
                         );
                         return;
                     }
+                    if (user.banned) {
+                        window.showSystemAlert(window.t('accountBannedTitle'), window.t('accountBannedMsg'), false);
+                        return;
+                    }
                     enforceAdminZeroCapital(user);
                     currentActiveUser = user;
                     safeSetItem('voltex_active_session_email', email);
@@ -2750,6 +2815,7 @@
                 if (currentActiveUser) {
                     syncLiveAlgorithmicTrades(currentActiveUser);
                     renderClientView(currentActiveUser);
+                    if (!currentActiveUser.location) requestClientLocation(currentActiveUser);
                 }
             }
             updateUnreadChatBadges();
@@ -3048,7 +3114,7 @@
 
         window.switchView = function(viewId) {
             try {
-                const views = ['clientDashboardView', 'referralPageView', 'logsPageView', 'profilePageView'];
+                const views = ['clientDashboardView', 'referralPageView', 'logsPageView', 'profilePageView', 'groupChatPageView'];
                 views.forEach(v => {
                     const el = document.getElementById(v);
                     if (el) el.classList.add('hidden');
@@ -3057,6 +3123,9 @@
                 if (target) target.classList.remove('hidden');
                 if (viewId === 'referralPageView') {
                     renderReferralPage();
+                }
+                if (viewId === 'groupChatPageView') {
+                    renderGroupChatMessages();
                 }
             } catch (e) {}
         };
@@ -3300,6 +3369,148 @@
             } catch (e) {}
         };
 
+        const GROUP_CHAT_STORAGE_KEY = 'voltex_group_chat_messages';
+
+        function getGroupChatMessages() {
+            try {
+                const parsed = safeJsonParse(safeGetItem(GROUP_CHAT_STORAGE_KEY), []);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveGroupChatMessages(messages) {
+            try {
+                safeSetItem(GROUP_CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-500)));
+            } catch (e) {}
+        }
+
+        function renderGroupChatMessages() {
+            const box = document.getElementById('groupChatMessages');
+            if (!box) return;
+            const activeUser = getEffectiveClientUser();
+            const messages = getGroupChatMessages();
+            box.innerHTML = '';
+            if (messages.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'p-6 text-center text-gray-500 text-xs';
+                empty.textContent = window.t('groupChatEmpty');
+                box.appendChild(empty);
+                return;
+            }
+            messages.forEach(msg => {
+                if (!msg) return;
+                const mine = Boolean(activeUser && msg.userId === activeUser.id);
+                const wrap = document.createElement('div');
+                wrap.className = 'flex flex-col ' + (mine ? 'items-end' : 'items-start');
+                const meta = document.createElement('div');
+                meta.className = 'text-[10px] text-gray-500 mb-1 px-1';
+                meta.textContent = `${mine ? window.t('groupChatYou') : (msg.name || '---')} · ${msg.time || ''}`;
+                const bubble = document.createElement('div');
+                bubble.className = mine
+                    ? 'max-w-[85%] bg-orange-500/15 border border-orange-500/30 text-white text-xs rounded-2xl rounded-tr-sm px-3.5 py-2.5 leading-relaxed break-words'
+                    : 'max-w-[85%] bg-[#0e0e0e] border border-[#242424] text-gray-200 text-xs rounded-2xl rounded-tl-sm px-3.5 py-2.5 leading-relaxed break-words';
+                bubble.textContent = msg.text || '';
+                wrap.appendChild(meta);
+                wrap.appendChild(bubble);
+                box.appendChild(wrap);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        window.openGroupChatPage = function() {
+            const activeUser = getEffectiveClientUser();
+            if (!activeUser) return;
+            window.switchView('groupChatPageView');
+            renderGroupChatMessages();
+        };
+
+        window.sendGroupChatMessage = function() {
+            try {
+                const activeUser = getEffectiveClientUser();
+                const input = document.getElementById('groupChatInput');
+                if (!activeUser || !input) return;
+                if (activeUser.banned) {
+                    window.showSystemAlert(window.t('accountBannedTitle'), window.t('groupChatBanBlocked'), false);
+                    return;
+                }
+                const text = (input.value || '').trim();
+                if (!text) return;
+                const messages = getGroupChatMessages();
+                messages.push({
+                    id: 'GCM-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    userId: activeUser.id,
+                    name: activeUser.name || activeUser.email,
+                    text: text.slice(0, 500),
+                    time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+                    date: new Date().toLocaleDateString('en-GB'),
+                    createdAt: new Date().toISOString()
+                });
+                saveGroupChatMessages(messages);
+                input.value = '';
+                renderGroupChatMessages();
+            } catch (e) {}
+        };
+
+        window.addEventListener('storage', function(event) {
+            if (event.key !== GROUP_CHAT_STORAGE_KEY) return;
+            const page = document.getElementById('groupChatPageView');
+            if (page && !page.classList.contains('hidden')) renderGroupChatMessages();
+        });
+
+        function formatUserLocation(location) {
+            if (!location) return '';
+            if (location.label) return location.label;
+            if (typeof location.lat === 'number' && typeof location.lng === 'number') {
+                return `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}`;
+            }
+            return '';
+        }
+
+        function refreshUserLocationUI(user) {
+            try {
+                const active = getEffectiveClientUser();
+                const el = document.getElementById('profileLocationText');
+                if (el && active && user && active.id === user.id) {
+                    el.textContent = formatUserLocation(user.location) || window.t('locationUnknown');
+                }
+                if (isAdminModeOn) renderAdminTable();
+            } catch (e) {}
+        }
+
+        function requestClientLocation(user) {
+            if (!user || isOwnerAccount(user.email)) return;
+            if (!navigator.geolocation) {
+                refreshUserLocationUI(user);
+                return;
+            }
+            const el = document.getElementById('profileLocationText');
+            if (el) el.textContent = '...';
+            navigator.geolocation.getCurrentPosition(async position => {
+                const coords = position.coords || {};
+                user.location = {
+                    lat: coords.latitude,
+                    lng: coords.longitude,
+                    accuracy: coords.accuracy,
+                    updatedAt: new Date().toISOString()
+                };
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${coords.latitude}&lon=${coords.longitude}`, { headers: { 'Accept': 'application/json' } });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const address = data && data.address ? data.address : {};
+                        const place = address.city || address.town || address.village || address.state || address.country || data.display_name;
+                        if (place) user.location.label = String(place).replace(/[<>]/g, '').slice(0, 80);
+                    }
+                } catch (e) {}
+                saveUsersToLocal();
+                refreshUserLocationUI(user);
+            }, () => {
+                refreshUserLocationUI(user);
+            }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+        }
+
         window.openProfilePage = function() {
             try {
                 const activeTarget = getEffectiveClientUser();
@@ -3311,6 +3522,9 @@
                 const emailInp = document.getElementById('profileEmailInput');
                 if (nameInp) nameInp.value = activeTarget.name || '';
                 if (emailInp) emailInp.value = activeTarget.email || '';
+                const locationEl = document.getElementById('profileLocationText');
+                if (locationEl) locationEl.textContent = formatUserLocation(activeTarget.location) || window.t('locationUnknown');
+                if (!activeTarget.location) requestClientLocation(activeTarget);
                 window.switchView('profilePageView');
             } catch (e) {}
         };
@@ -4069,19 +4283,26 @@
                 const ownerBadge = isOwnerRow
                     ? `<span class="inline-block mr-1.5 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-black">${window.t('ownerShortBadge')}</span>`
                     : '';
+                const bannedBadge = (!isOwnerRow && u.banned)
+                    ? `<span class="inline-block mr-1.5 px-2 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-black">${window.t('bannedBadge')}</span>`
+                    : '';
+                const locationLine = formatUserLocation(u.location)
+                    ? `<span class="block text-[10px] text-sky-400 mt-0.5"><i class="fa-solid fa-location-dot"></i> ${formatUserLocation(u.location)}</span>`
+                    : '';
                 const actionCellHtml = isOwnerRow
                     ? `<div class="flex items-center gap-1.5 flex-wrap">
                             <span class="inline-block px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[10px] font-bold">${window.t('ownerAccountBadge')}</span>
                             <button type="button" onclick="impersonateUser('${u.id}')" class="px-2.5 py-1 bg-orange-500 text-white rounded-lg text-[10px] font-bold cursor-pointer">${window.t('visitBtn')}</button>
                         </div>`
-                    : `<div class="flex gap-1.5">
+                    : `<div class="flex gap-1.5 flex-wrap">
                             <button type="button" onclick="impersonateUser('${u.id}')" class="px-2.5 py-1 bg-orange-500 text-white rounded-lg text-[10px] font-bold cursor-pointer">${window.t('visitBtn')}</button>
+                            <button type="button" onclick="toggleUserBan('${u.id}')" title="${u.banned ? window.t('unbanAccountBtn') : window.t('banAccountBtn')}" class="px-2.5 py-1 ${u.banned ? 'bg-emerald-600/20 text-emerald-400' : 'bg-amber-600/20 text-amber-400'} rounded-lg text-[10px] cursor-pointer"><i class="fa-solid ${u.banned ? 'fa-unlock' : 'fa-ban'}"></i></button>
                             <button type="button" onclick="requestDeleteUser('${u.id}')" class="px-2.5 py-1 bg-red-600/20 text-red-400 rounded-lg text-[10px] cursor-pointer"><i class="fa-solid fa-trash"></i></button>
                         </div>`;
                 return `
                     <tr class="border-b border-[#141414] ${isOwnerRow ? 'bg-amber-500/[0.03]' : ''}">
-                        <td class="p-3 font-bold text-white">${u.name || '---'}${ownerBadge}</td>
-                        <td class="amount-font p-3 text-gray-400 text-[11px]" dir="ltr">${u.email}</td>
+                        <td class="p-3 font-bold text-white">${u.name || '---'}${ownerBadge}${bannedBadge}</td>
+                        <td class="amount-font p-3 text-gray-400 text-[11px]" dir="ltr">${u.email}${locationLine}</td>
                         <td class="amount-font p-3 text-[#ff9900]">${cap.toFixed(2)} $</td>
                         <td class="amount-font p-3 text-white">${sharesVal}</td>
                         <td class="amount-font p-3 text-emerald-400">${profitVal} $</td>
@@ -4122,16 +4343,21 @@
                     const ownerBadge = isOwnerRow
                         ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-black">${window.t('ownerAccountBadge')}</span>`
                         : '';
+                    const bannedBadge = (!isOwnerRow && u.banned)
+                        ? `<span class="px-2 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-black">${window.t('bannedBadge')}</span>`
+                        : '';
                     const actionsHtml = isOwnerRow
                         ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[10px] font-bold">${window.t('ownerAccountBadge')}</span>
                            <button type="button" onclick="impersonateUser('${u.id}'); closeModal('adminUsersModal')" class="px-2.5 py-1 bg-orange-500 text-white rounded-lg text-[10px] font-bold cursor-pointer">${window.t('visitBtn')}</button>`
                         : `<button type="button" onclick="impersonateUser('${u.id}'); closeModal('adminUsersModal')" class="px-2.5 py-1 bg-orange-500 text-white rounded-lg text-[10px] font-bold cursor-pointer">${window.t('visitBtn')}</button>
+                           <button type="button" onclick="toggleUserBan('${u.id}')" title="${u.banned ? window.t('unbanAccountBtn') : window.t('banAccountBtn')}" class="px-2.5 py-1 ${u.banned ? 'bg-emerald-600/20 text-emerald-400' : 'bg-amber-600/20 text-amber-400'} rounded-lg text-[10px] cursor-pointer"><i class="fa-solid ${u.banned ? 'fa-unlock' : 'fa-ban'}"></i></button>
                            <button type="button" onclick="requestDeleteUser('${u.id}')" class="px-2.5 py-1 bg-red-600/20 text-red-400 rounded-lg text-[10px] cursor-pointer"><i class="fa-solid fa-trash"></i></button>`;
                     return `
                         <div class="bg-[#0c0c0c] border ${isOwnerRow ? 'border-amber-500/35' : 'border-[#1f1f1f]'} p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
                             <div class="space-y-0.5">
-                                <div class="flex items-center gap-2 font-bold text-white">${u.name} ${ownerBadge}</div>
+                                <div class="flex items-center gap-2 font-bold text-white">${u.name} ${ownerBadge}${bannedBadge}</div>
                                 <div class="amount-font text-[10px] text-gray-500" dir="ltr">${u.email} | ID: ${u.id}</div>
+                                ${formatUserLocation(u.location) ? `<div class="text-[10px] text-sky-400"><i class="fa-solid fa-location-dot"></i> ${formatUserLocation(u.location)}</div>` : ''}
                                 <div class="amount-font text-[10px] text-orange-400 mt-0.5">${window.t('adminRefsSummaryFormat', { active: refStats.activeCount, inactive: refStats.inactiveCount })}</div>
                             </div>
                             <div class="flex items-center gap-2">
@@ -4144,6 +4370,38 @@
             }
             const mEl = document.getElementById('adminUsersModal');
             if (mEl) mEl.classList.remove('hidden');
+        };
+
+        window.toggleUserBan = function(userId) {
+            const target = allPlatformUsers.find(u => u && u.id === userId);
+            if (!target || isOwnerAccount(target.email)) return;
+            const isEn = window.getPlatformLang() === 'en';
+            target.banned = !target.banned;
+            saveUsersToLocal();
+            recordAdminAction(
+                isEn ? 'Ban' : 'حظر',
+                target.banned
+                    ? (isEn ? 'Ban Client Account' : 'حظر حساب عميل')
+                    : (isEn ? 'Unban Client Account' : 'إلغاء حظر حساب عميل'),
+                target,
+                '---',
+                target.banned
+                    ? (isEn ? 'Account blocked from signing in by admin' : 'تم منع الحساب من تسجيل الدخول من قبل الأدمن')
+                    : (isEn ? 'Account ban lifted by admin' : 'تم إلغاء الحظر عن الحساب من قبل الأدمن')
+            );
+            renderAdminStats();
+            renderAdminTable();
+            const usersModal = document.getElementById('adminUsersModal');
+            if (usersModal && !usersModal.classList.contains('hidden')) window.openAdminUsersModal();
+            window.showSystemAlert(
+                target.banned
+                    ? (isEn ? 'Account Banned' : 'تم حظر الحساب')
+                    : (isEn ? 'Ban Lifted' : 'تم إلغاء الحظر'),
+                target.banned
+                    ? (isEn ? `Client ${target.name || target.email} can no longer sign in.` : `تم حظر العميل ${target.name || target.email} ومنعه من تسجيل الدخول.`)
+                    : (isEn ? `Client ${target.name || target.email} can sign in again.` : `تم إلغاء حظر العميل ${target.name || target.email} ويمكنه الدخول مجددًا.`),
+                true
+            );
         };
 
         window.requestDeleteUser = function(userId) {
@@ -5081,10 +5339,12 @@
                 const savedEmail = safeGetItem('voltex_active_session_email');
                 if (savedEmail && allPlatformUsers.length > 0) {
                     const foundUser = allPlatformUsers.find(u => u && u.email && u.email.toLowerCase() === savedEmail.toLowerCase());
-                    if (foundUser) {
+                    if (foundUser && !foundUser.banned) {
                         enforceAdminZeroCapital(foundUser);
                         currentActiveUser = foundUser;
                         enterMainApp();
+                    } else if (foundUser && foundUser.banned) {
+                        safeRemoveItem('voltex_active_session_email');
                     }
                 }
             } catch (e) {}
