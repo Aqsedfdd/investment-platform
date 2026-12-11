@@ -579,12 +579,13 @@
                                 <th data-i18n="logColType" class="p-3 whitespace-nowrap">نوع العملية</th>
                                 <th data-i18n="logColAmount" class="p-3 whitespace-nowrap">المبلغ</th>
                                 <th data-i18n="logColWallet" class="p-3 whitespace-nowrap">عنوان المحفظة</th>
+                                <th data-i18n="logColDetails" class="p-3 whitespace-nowrap">تفاصيل التوزيع</th>
                                 <th data-i18n="logColTime" class="p-3 whitespace-nowrap">الوقت والتاريخ</th>
                                 <th data-i18n="colStatus" class="p-3 whitespace-nowrap">الحالة</th>
                             </tr>
                         </thead>
                         <tbody id="logsTableBody">
-                            <tr><td colspan="5" class="p-6 text-center text-gray-500">No operations recorded yet.</td></tr>
+                            <tr><td colspan="6" class="p-6 text-center text-gray-500">No operations recorded yet.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1352,6 +1353,7 @@
                 logColType: "نوع العملية",
                 logColAmount: "المبلغ",
                 logColWallet: "عنوان المحفظة",
+                logColDetails: "تفاصيل التوزيع",
                 logColTime: "الوقت والتاريخ",
                 noLogsRecorded: "لا توجد عمليات مسجلة حتى الآن.",
                 profilePageTitle: "حسابي والملف الشخصي",
@@ -1628,6 +1630,7 @@
                 logColType: "Operation Type",
                 logColAmount: "Amount",
                 logColWallet: "Wallet Address",
+                logColDetails: "Distribution Details",
                 logColTime: "Date & Time",
                 noLogsRecorded: "No operations recorded yet.",
                 profilePageTitle: "My Account & Profile",
@@ -3611,7 +3614,7 @@
             const tbody = document.getElementById('logsTableBody');
             if (!tbody) return;
             if (!activeTarget.logs || activeTarget.logs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-500">${window.t('noLogsRecorded')}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-500">${window.t('noLogsRecorded')}</td></tr>`;
                 return;
             }
             const isEn = window.getPlatformLang() === 'en';
@@ -3625,7 +3628,8 @@
                     return {
                         label: isEn ? 'Profit Distribution (Cumulative)' : 'توزيع أرباح من الربح التراكمي',
                         color: 'text-emerald-400',
-                        decimals: 4
+                        decimals: 4,
+                        isDistribution: true
                     };
                 }
                 if (rawType === 'reinvest' || walletStr.includes('إعادة استثمار') || walletLower.includes('reinvest')) {
@@ -3713,9 +3717,34 @@
                 const typeLabel = meta.label;
                 const color = meta.color;
                 const decimals = meta.decimals;
-                const walletDisplay = (l.wallet && l.wallet.includes('إعادة استثمار') && isEn)
+                let walletDisplay = (l.wallet && l.wallet.includes('إعادة استثمار') && isEn)
                     ? 'Reinvested into Capital'
                     : (l.wallet || '---');
+                if (meta.isDistribution) {
+                    walletDisplay = isEn ? 'Admin Profit Distribution' : 'توزيع أرباح من الإدارة';
+                }
+
+                let detailsDisplay = '<span class="text-gray-600">—</span>';
+                if (meta.isDistribution) {
+                    const storedPct = parseFloat(l.profitPercent);
+                    const walletPctMatch = String(l.wallet || '').match(/\(([\d.]+)%\)/);
+                    const pct = !isNaN(storedPct) ? storedPct : (walletPctMatch ? parseFloat(walletPctMatch[1]) : null);
+                    const capBasis = parseFloat(l.capitalAtDistribution);
+                    detailsDisplay = `
+                        <div class="space-y-1">
+                            ${pct !== null && !isNaN(pct) ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[10px] whitespace-nowrap">${isEn ? 'Profit rate' : 'نسبة الربح'}: ${pct}%</span>` : ''}
+                            ${!isNaN(capBasis) ? `<div class="text-[10px] text-gray-400 whitespace-nowrap">${isEn ? 'On capital' : 'على رأس مال'}: <span class="amount-font">${capBasis.toFixed(2)} $</span></div>` : ''}
+                        </div>`;
+                }
+
+                let dateTimeDisplay = `${l.date || ''} - ${l.time || ''}`;
+                if (l.timestamp) {
+                    const distMoment = new Date(l.timestamp);
+                    if (!isNaN(distMoment.getTime())) {
+                        dateTimeDisplay = `${distMoment.toLocaleDateString('en-GB')} - ${distMoment.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}`;
+                    }
+                }
+
                 let statusDisplay = l.status || (isEn ? 'Completed' : 'مكتملة');
                 if (isEn) {
                     if (statusDisplay === 'مكتملة') statusDisplay = 'Completed';
@@ -3730,7 +3759,8 @@
                         <td class="p-3 font-bold ${color}">${typeLabel}</td>
                         <td class="amount-font p-3 text-white">${(parseFloat(l.amount) || 0).toFixed(decimals)} $</td>
                         <td class="amount-font p-3 text-gray-400 text-[11px]">${walletDisplay}</td>
-                        <td class="amount-font p-3 text-gray-400 text-[11px]">${l.date || ''} - ${l.time || ''}</td>
+                        <td class="p-3 text-gray-400 text-[11px]">${detailsDisplay}</td>
+                        <td class="amount-font p-3 text-gray-400 text-[11px] whitespace-nowrap">${dateTimeDisplay}</td>
                         <td class="p-3">
                             <span class="px-2 py-0.5 rounded bg-orange-500/15 text-orange-400 font-bold text-[10px]">${statusDisplay}</span>
                             ${reasonText ? `<div class="text-red-400 text-[10px] mt-1">${reasonText}</div>` : ''}
@@ -4669,12 +4699,16 @@
                         totalDistributed = Number((totalDistributed + bonusProfit).toFixed(4));
 
                         if (!Array.isArray(u.logs)) u.logs = [];
+                        const distDate = new Date(executedAtIso);
                         u.logs.unshift({
                             type: 'admin_profit_distribution',
                             amount: bonusProfit,
                             wallet: isEn ? `Admin Profit Distribution (${appliedPct}%)` : `توزيع أرباح من الإدارة (${appliedPct}%)`,
-                            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
-                            date: new Date().toLocaleDateString('en-GB'),
+                            profitPercent: appliedPct,
+                            capitalAtDistribution: cap,
+                            timestamp: executedAtIso,
+                            time: distDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+                            date: distDate.toLocaleDateString('en-GB'),
                             status: 'مكتملة'
                         });
 
