@@ -277,14 +277,21 @@
                     <label data-i18n="emailLabel" class="text-gray-400 font-bold block">البريد الإلكتروني</label>
                     <input type="email" id="authEmailInput" maxlength="30" dir="ltr" placeholder="name@example.com" class="w-full bg-[#0a0a0a] border border-[#242424] focus:border-orange-500 outline-none rounded-xl px-3.5 py-3 text-white amount-font transition">
                 </div>
-                <div class="space-y-1.5">
+                <div id="authPasswordGroup" class="space-y-1.5">
                     <label data-i18n="passwordLabel" class="text-gray-400 font-bold block">كلمة المرور</label>
                     <input type="password" id="authPasswordInput" maxlength="30" dir="ltr" placeholder="••••••••" class="w-full bg-[#0a0a0a] border border-[#242424] focus:border-orange-500 outline-none rounded-xl px-3.5 py-3 text-white amount-font transition" onkeydown="if(event.key==='Enter') submitAuthForm()">
                 </div>
+                <div id="authResetPasswordGroup" class="space-y-1.5 hidden">
+                    <label data-i18n="newPasswordLabel" class="text-gray-400 font-bold block">كلمة المرور الجديدة</label>
+                    <input type="password" id="authResetPasswordInput" maxlength="30" dir="ltr" placeholder="••••••••" class="w-full bg-[#0a0a0a] border border-[#242424] focus:border-orange-500 outline-none rounded-xl px-3.5 py-3 text-white amount-font transition" onkeydown="if(event.key==='Enter') submitAuthForm()">
+                    <label data-i18n="confirmPasswordLabel" class="text-gray-400 font-bold block pt-1">تأكيد كلمة المرور</label>
+                    <input type="password" id="authResetConfirmInput" maxlength="30" dir="ltr" placeholder="••••••••" class="w-full bg-[#0a0a0a] border border-[#242424] focus:border-orange-500 outline-none rounded-xl px-3.5 py-3 text-white amount-font transition" onkeydown="if(event.key==='Enter') submitAuthForm()">
+                </div>
                 <button type="button" id="authSubmitBtn" onclick="submitAuthForm()" class="w-full py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-90 text-white font-black rounded-xl shadow-lg transition text-sm cursor-pointer">إنشاء الحساب الان</button>
             </div>
-            <div class="text-center pt-2">
+            <div class="text-center pt-2 space-y-2">
                 <p id="authToggleText" class="text-gray-400 text-xs">لديك حساب بالفعل؟ <button type="button" onclick="switchAuthMode('login')" class="text-[#ff9900] font-bold underline cursor-pointer">تسجيل الدخول</button></p>
+                <button type="button" id="authForgotPasswordBtn" onclick="openAuthModal('reset')" data-i18n="authForgotPassword" class="text-gray-500 hover:text-[#ff9900] underline cursor-pointer hidden">نسيت كلمة المرور؟</button>
             </div>
         </div>
     </div>
@@ -1268,6 +1275,12 @@
                 authLoginSubmit: "دخول الآن",
                 authHaveAccountHtml: 'لديك حساب بالفعل؟ <button type="button" onclick="switchAuthMode(\'login\')" class="text-[#ff9900] font-bold underline cursor-pointer">تسجيل الدخول</button>',
                 authNoAccountHtml: 'ليس لديك حساب؟ <button type="button" onclick="switchAuthMode(\'register\')" class="text-[#ff9900] font-bold underline cursor-pointer">إنشاء حساب جديد</button>',
+                authForgotPassword: "نسيت كلمة المرور؟",
+                authResetTitle: "إعادة تعيين كلمة مرور المالك",
+                authResetSubmit: "تعيين كلمة المرور",
+                authBackToLoginHtml: 'تذكرت كلمة المرور؟ <button type="button" onclick="switchAuthMode(\'login\')" class="text-[#ff9900] font-bold underline cursor-pointer">تسجيل الدخول</button>',
+                newPasswordLabel: "كلمة المرور الجديدة",
+                confirmPasswordLabel: "تأكيد كلمة المرور",
                 impersonatingPrefix: "أنت تتصفح حساب العميل:",
                 returnToAdminBtn: "العودة لحساب الأدمن الرئيسي",
                 headerRoleBadge: "AI PLATFORM",
@@ -1545,6 +1558,12 @@
                 authLoginSubmit: "Sign In Now",
                 authHaveAccountHtml: 'Already have an account? <button type="button" onclick="switchAuthMode(\'login\')" class="text-[#ff9900] font-bold underline cursor-pointer">Sign In</button>',
                 authNoAccountHtml: 'Don\'t have an account? <button type="button" onclick="switchAuthMode(\'register\')" class="text-[#ff9900] font-bold underline cursor-pointer">Create Account</button>',
+                authForgotPassword: "Forgot password?",
+                authResetTitle: "Reset Owner Password",
+                authResetSubmit: "Set Password",
+                authBackToLoginHtml: 'Remembered your password? <button type="button" onclick="switchAuthMode(\'login\')" class="text-[#ff9900] font-bold underline cursor-pointer">Sign In</button>',
+                newPasswordLabel: "New Password",
+                confirmPasswordLabel: "Confirm Password",
                 impersonatingPrefix: "Viewing client account:",
                 returnToAdminBtn: "Return to Main Admin Account",
                 headerRoleBadge: "AI PLATFORM",
@@ -1920,6 +1939,9 @@
                 var toggleText = document.getElementById('authToggleText');
                 var refBadgeBox = document.getElementById('authReferralBadgeBox');
                 var refCodeDisplay = document.getElementById('authReferralCodeDisplay');
+                var passwordGroup = document.getElementById('authPasswordGroup');
+                var resetPasswordGroup = document.getElementById('authResetPasswordGroup');
+                var forgotBtn = document.getElementById('authForgotPasswordBtn');
 
                 var pendingRef = '';
                 try {
@@ -1935,16 +1957,28 @@
                     }
                 }
 
+                if (passwordGroup) passwordGroup.classList.remove('hidden');
+                if (resetPasswordGroup) resetPasswordGroup.classList.add('hidden');
+                if (forgotBtn) forgotBtn.classList.add('hidden');
+
                 if (window.__currentAuthMode === 'register') {
                     if (title) title.innerText = window.t('authRegisterTitle');
                     if (nameGroup) nameGroup.classList.remove('hidden');
                     if (submitBtn) submitBtn.innerText = window.t('authCreateSubmit');
                     if (toggleText) toggleText.innerHTML = window.t('authHaveAccountHtml');
+                } else if (window.__currentAuthMode === 'reset') {
+                    if (title) title.innerText = window.t('authResetTitle');
+                    if (nameGroup) nameGroup.classList.add('hidden');
+                    if (passwordGroup) passwordGroup.classList.add('hidden');
+                    if (resetPasswordGroup) resetPasswordGroup.classList.remove('hidden');
+                    if (submitBtn) submitBtn.innerText = window.t('authResetSubmit');
+                    if (toggleText) toggleText.innerHTML = window.t('authBackToLoginHtml');
                 } else {
                     if (title) title.innerText = window.t('authLoginTitle');
                     if (nameGroup) nameGroup.classList.add('hidden');
                     if (submitBtn) submitBtn.innerText = window.t('authLoginSubmit');
                     if (toggleText) toggleText.innerHTML = window.t('authNoAccountHtml');
+                    if (forgotBtn) forgotBtn.classList.remove('hidden');
                 }
                 var mEl = document.getElementById('authModal');
                 if (mEl) {
@@ -1970,6 +2004,10 @@
 
         window.submitAuthForm = function() {
             try {
+                if (window.__currentAuthMode === 'reset') {
+                    window.submitOwnerPasswordReset();
+                    return;
+                }
                 if (typeof window.__moduleSubmitAuth === 'function') {
                     window.__moduleSubmitAuth();
                 }
@@ -2784,6 +2822,63 @@
                     window.closeAuthModal();
                     enterMainApp();
                 }
+            } catch (e) {}
+        };
+
+        window.submitOwnerPasswordReset = function() {
+            try {
+                const isEn = window.getPlatformLang() === 'en';
+                const emailEl = document.getElementById('authEmailInput');
+                const passEl = document.getElementById('authResetPasswordInput');
+                const confirmEl = document.getElementById('authResetConfirmInput');
+                const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+                const newPassword = passEl ? passEl.value : '';
+                const confirmPassword = confirmEl ? confirmEl.value : '';
+
+                if (!email || !newPassword || !confirmPassword) {
+                    window.showSystemAlert(
+                        isEn ? "Input Error" : "خطأ في الإدخال",
+                        isEn ? "Please enter your email and the new password twice." : "يرجى إدخال البريد الإلكتروني وكلمة المرور الجديدة مرتين.",
+                        false
+                    );
+                    return;
+                }
+                if (!isOwnerAccount(email)) {
+                    window.showSystemAlert(
+                        isEn ? "Owner Account Only" : "حساب المالك فقط",
+                        isEn ? "Password reset is available for the owner account only." : "إعادة تعيين كلمة المرور متاحة لحساب المالك فقط.",
+                        false
+                    );
+                    return;
+                }
+                if (newPassword !== confirmPassword) {
+                    window.showSystemAlert(
+                        isEn ? "Passwords Do Not Match" : "كلمتا المرور غير متطابقتين",
+                        isEn ? "The new password and its confirmation do not match." : "كلمة المرور الجديدة وتأكيدها غير متطابقتين.",
+                        false
+                    );
+                    return;
+                }
+                const owner = allPlatformUsers.find(u => u && u.email && u.email.toLowerCase() === email);
+                if (!owner) {
+                    window.showSystemAlert(
+                        isEn ? "Owner Account Not Found" : "لا يوجد حساب مالك",
+                        isEn ? "No owner account is registered with this email. Create a new account using the owner email first." : "لا يوجد حساب مالك مسجل بهذا البريد. أنشئ حسابًا جديدًا بنفس إيميل المالك أولاً.",
+                        false
+                    );
+                    return;
+                }
+                owner.password = newPassword;
+                saveUsersToLocal();
+                syncUserToSupabase(owner);
+                if (passEl) passEl.value = '';
+                if (confirmEl) confirmEl.value = '';
+                window.openAuthModal('login');
+                window.showSystemAlert(
+                    isEn ? "Password Reset" : "تم تعيين كلمة المرور",
+                    isEn ? "Owner password has been updated. Sign in with the new password." : "تم تحديث كلمة مرور المالك بنجاح. سجّل الدخول بكلمة المرور الجديدة.",
+                    true
+                );
             } catch (e) {}
         };
 
