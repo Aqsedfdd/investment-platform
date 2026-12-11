@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>رِفد | لوحة المحافظ التجريبية</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="distribution.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="رِفد - الرئيسية">
+          <span class="brand-mark">ر</span>
+          <span><strong>رِفد</strong><small>إدارة المحافظ</small></span>
+        </a>
+
+        <div class="workspace-label">مساحة العمل</div>
+        <nav class="side-nav" aria-label="التنقل الرئيسي">
+          <button class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span>نظرة عامة</button>
+          <button class="nav-link" data-page="accounts"><span class="nav-icon">◉</span>الحسابات</button>
+          <button class="nav-link" data-page="distribution"><span class="nav-icon">↗</span>توزيع الأرباح</button>
+          <button class="nav-link" data-page="ledger"><span class="nav-icon">▤</span>سجل الأرباح</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="support-card">
+            <span class="support-icon">?</span>
+            <div><strong>تحتاج مساعدة؟</strong><small>تواصل مع فريق الدعم</small></div>
+            <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noreferrer" aria-label="فتح دعم تيليجرام">↗</a>
+          </div>
+          <div class="profile-mini">
+            <div class="avatar">م</div>
+            <div><strong>مدير النظام</strong><small>حساب تجريبي</small></div>
+            <span class="more">•••</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>مساحة العمل</span><b>/</b><strong id="breadcrumb-current">نظرة عامة</strong></div>
+          <div class="topbar-actions">
+            <span class="demo-pill"><i></i>بيئة تجريبية</span>
+            <button class="icon-button notification-button" aria-label="الإشعارات">♧<span></span></button>
+            <div class="top-avatar">م</div>
+          </div>
+        </header>
+
+        <div class="page-wrap">
+          <div class="demo-notice" role="note">
+            <span class="notice-symbol">i</span>
+            <p><strong>نسخة تجريبية فقط.</strong> الأرقام والحسابات المعروضة افتراضية، ولا تمثل استثمارًا أو أرباحًا حقيقية أو مضمونة.</p>
+            <button id="dismiss-notice" aria-label="إخفاء التنبيه">×</button>
+          </div>
+
+          <section class="view active" id="overview-view">
+            <div class="page-heading">
+              <div><p class="eyebrow" id="today-label"></p><h1>مرحبًا، مدير النظام <span>✦</span></h1><p class="subtitle">إليك ملخص المحافظ والنشاط التجريبي اليوم.</p></div>
+              <button class="button button-primary" data-go="distribution"><span>＋</span> توزيع أرباح تجريبي</button>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card">
+                <div class="stat-top"><span>إجمالي رأس المال التجريبي</span><span class="stat-icon blue">◈</span></div>
+                <strong id="total-capital" class="stat-value">—</strong>
+                <div class="stat-foot"><span class="neutral-dot"></span>مجموع أرصدة الحسابات النشطة</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>أرباح تجريبية موزعة</span><span class="stat-icon green">↗</span></div>
+                <strong id="total-profits" class="stat-value">—</strong>
+                <div class="stat-foot"><span class="positive-dot"></span>من سجل التوزيعات</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>الحسابات النشطة</span><span class="stat-icon violet">♙</span></div>
+                <strong id="active-accounts" class="stat-value">—</strong>
+                <div class="stat-foot"><span class="neutral-dot"></span>حسابات توضيحية</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>آخر نسبة توزيع</span><span class="stat-icon amber">％</span></div>
+                <strong id="last-rate" class="stat-value">—</strong>
+                <div class="stat-foot"><span class="neutral-dot"></span>تُحدّد يدويًا لكل عملية</div>
+              </article>
+            </div>
+
+            <div class="content-grid">
+              <article class="panel performance-panel">
+                <div class="panel-heading"><div><h2>ملخص الأرباح</h2><p>سجل التوزيعات التجريبية الأخيرة</p></div><span class="period-chip">آخر ٧ عمليات</span></div>
+                <div class="chart-summary"><strong id="chart-total">—</strong><span>إجمالي الأرباح المسجلة</span></div>
+                <div class="chart" aria-label="رسم توضيحي لسجل الأرباح">
+                  <div class="chart-y-labels"><span>٢٬٠٠٠</span><span>١٬٥٠٠</span><span>١٬٠٠٠</span><span>٥٠٠</span><span>٠</span></div>
+                  <svg viewBox="0 0 720 190" role="img" aria-label="رسم خطي توضيحي">
+                    <defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#35c7ad" stop-opacity=".2"/><stop offset="1" stop-color="#35c7ad" stop-opacity="0"/></linearGradient></defs>
+                    <path class="grid-line" d="M0 20H720M0 57H720M0 94H720M0 131H720M0 168H720"/>
+                    <path class="chart-area" d="M0 145 C45 138 55 95 105 112 S180 134 210 88 S280 102 315 74 S390 110 420 63 S485 80 525 50 S595 76 630 35 S690 48 720 22 V190 H0Z"/>
+                    <path class="chart-line" d="M0 145 C45 138 55 95 105 112 S180 134 210 88 S280 102 315 74 S390 110 420 63 S485 80 525 50 S595 76 630 35 S690 48 720 22"/>
+                  </svg>
+                  <div class="chart-x-labels"><span>الأقدم</span><span>توزيع ٢</span><span>توزيع ٤</span><span>الأحدث</span></div>
+                </div>
+              </article>
+
+              <article class="panel quick-panel">
+                <div class="panel-heading"><div><h2>إجراء سريع</h2><p>أدوات إدارة الحسابات</p></div><span class="quick-spark">✳</span></div>
+                <div class="quick-highlight"><div class="quick-highlight-icon">↗</div><div><strong>توزيع الأرباح</strong><p>وزّع نسبة تجريبية حسب رأس مال كل حساب.</p></div></div>
+                <button class="button button-dark full-width" data-go="distribution">بدء توزيع تجريبي <span>←</span></button>
+                <div class="quick-foot"><span class="shield">✓</span>كل عملية تُسجّل في سجل الأرباح التجريبي</div>
+              </article>
+            </div>
+
+            <article class="panel table-panel">
+              <div class="panel-heading"><div><h2>أحدث الحسابات</h2><p>نظرة سريعة على أرصدة المحافظ التجريبية</p></div><button class="text-button" data-go="accounts">عرض الحسابات <span>←</span></button></div>
+              <div class="table-wrap">
+                <table><thead><tr><th>الحساب</th><th>رقم الحساب</th><th>رأس المال</th><th>الأرباح التجريبية</th><th>الحالة</th></tr></thead><tbody id="overview-accounts"></tbody></table>
+              </div>
+            </article>
+          </section>
+
+          <section class="view" id="accounts-view">
+            <div class="page-heading"><div><p class="eyebrow">إدارة المحافظ</p><h1>الحسابات</h1><p class="subtitle">أرصدة افتراضية لشرح آلية التوزيع حسب رأس المال.</p></div><span class="period-chip">بيانات تجريبية</span></div>
+            <article class="panel table-panel standalone-panel">
+              <div class="panel-heading"><div><h2>كل الحسابات</h2><p id="accounts-count">—</p></div></div>
+              <div class="table-wrap"><table><thead><tr><th>الحساب</th><th>رقم الحساب</th><th>رأس المال التجريبي</th><th>الأرباح التجريبية</th><th>الحالة</th></tr></thead><tbody id="all-accounts"></tbody></table></div>
+            </article>
+            <div class="info-card"><span>i</span><p>هذا النموذج لا يتضمن تسجيل دخول أو قاعدة بيانات. الحسابات محفوظة محليًا في هذا المتصفح لأغراض العرض فقط.</p></div>
+          </section>
+
+          <section class="view" id="distribution-view">
+            <div class="page-heading"><div><p class="eyebrow">أدوات الإدارة</p><h1>توزيع الأرباح</h1><p class="subtitle">احسب توزيعًا توضيحيًا موزونًا وفق رأس مال كل حساب.</p></div><span class="demo-pill"><i></i>محاكاة فقط</span></div>
+            <div class="distribution-layout">
+              <article class="panel distribution-form">
+                <div class="panel-heading"><div><h2>إعداد التوزيع</h2><p>تُحتسب حصة كل حساب بنسبة رأس ماله من الإجمالي.</p></div><span class="form-icon">％</span></div>
+                <label class="field-label" for="rate-input">نسبة التوزيع التجريبية</label>
+                <div class="rate-input-wrap"><input id="rate-input" type="number" min="0.01" max="100" step="0.01" value="4" inputmode="decimal" /><span>%</span></div>
+                <p class="field-hint">مثال: نسبة ٤٪ تعني تسجيل أرباح افتراضية تساوي ٤٪ من رأس مال كل حساب.</p>
+                <div class="distribution-preview">
+                  <div><span>إجمالي رأس المال</span><strong id="preview-capital">—</strong></div>
+                  <div><span>إجمالي التوزيع المتوقع</span><strong id="preview-profit">—</strong></div>
+                  <div><span>عدد الحسابات المستفيدة</span><strong id="preview-count">—</strong></div>
+                </div>
+                <div id="distribution-error" class="error-message" role="alert" hidden></div>
+                <button class="button button-primary full-width distribute-button" id="distribute-button">تأكيد التوزيع التجريبي <span>←</span></button>
+                <p class="fine-print">التأكيد يضيف قيودًا تجريبية فقط إلى سجل هذا المتصفح؛ لا تتم أي تحويلات مالية.</p>
+              </article>
+
+              <article class="panel allocation-panel">
+                <div class="panel-heading"><div><h2>معاينة الحصص</h2><p>تتغيّر القيم تلقائيًا عند تعديل النسبة.</p></div></div>
+                <div class="allocation-list" id="allocation-preview"></div>
+                <div class="allocation-note"><span>ⓘ</span><p>تُقرّب المبالغ إلى أقرب سنت، مع توزيع فرق التقريب على الحسابات لضمان تطابق الإجمالي.</p></div>
+              </article>
+            </div>
+            <article class="panel table-panel">
+              <div class="panel-heading"><div><h2>سجل التوزيعات</h2><p>عمليات التوزيع التجريبية المسجلة</p></div></div>
+              <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>النسبة</th><th>عدد الحسابات</th><th>إجمالي المبلغ</th><th>النوع</th></tr></thead><tbody id="distribution-history"></tbody></table></div>
+            </article>
+          </section>
+
+          <section class="view" id="ledger-view">
+            <div class="page-heading"><div><p class="eyebrow">عرض العميل</p><h1>سجل الأرباح</h1><p class="subtitle">تفاصيل الأرباح التجريبية المسجلة لهذا الحساب.</p></div><label class="select-label" for="client-select">الحساب المعروض<select id="client-select"></select></label></div>
+            <div class="stats-grid ledger-stats">
+              <article class="stat-card"><div class="stat-top"><span>رأس المال التجريبي</span><span class="stat-icon blue">◈</span></div><strong id="client-capital" class="stat-value">—</strong><div class="stat-foot"><span class="neutral-dot"></span>قيمة افتراضية للعرض</div></article>
+              <article class="stat-card"><div class="stat-top"><span>إجمالي الأرباح التجريبية</span><span class="stat-icon green">↗</span></div><strong id="client-profit-total" class="stat-value">—</strong><div class="stat-foot"><span class="positive-dot"></span>من عمليات التوزيع المسجلة</div></article>
+              <article class="stat-card"><div class="stat-top"><span>أرباح اليوم التجريبية</span><span class="stat-icon amber">◷</span></div><strong id="client-today-profit" class="stat-value">—</strong><div class="stat-foot"><span class="neutral-dot"></span>مجموع قيود اليوم</div></article>
+              <article class="stat-card"><div class="stat-top"><span>عدد القيود</span><span class="stat-icon violet">▤</span></div><strong id="client-entry-count" class="stat-value">—</strong><div class="stat-foot"><span class="neutral-dot"></span>قيود تجريبية فقط</div></article>
+            </div>
+            <article class="panel table-panel standalone-panel">
+              <div class="panel-heading"><div><h2>حركة الأرباح</h2><p>كل عملية توزيع تظهر كقيد منفصل.</p></div></div>
+              <div class="table-wrap"><table><thead><tr><th>التاريخ والوقت</th><th>الوصف</th><th>نسبة التوزيع</th><th>المبلغ التجريبي</th></tr></thead><tbody id="client-ledger"></tbody></table></div>
+            </article>
+          </section>
+          <footer class="footer"><span>رِفد © ٢٠٢٦</span><span>نموذج توضيحي — لا يقدم خدمات استثمار أو وعودًا بالعائد</span></footer>
+        </div>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
