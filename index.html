@@ -358,7 +358,7 @@
             <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto order-3 sm:order-2">
                 <div class="flex items-center gap-1.5">
                     <button type="button" onclick="handleHeaderActionClick()" id="headerMainActionBtn" data-i18n="headerWithdrawBtn" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-orange-500 text-white font-black text-[10px] sm:text-xs shadow hover:bg-orange-600 transition whitespace-nowrap cursor-pointer">سحب الأرباح</button>
-                    <a href="https://t.me/copysiorsupport" target="_blank" rel="noopener noreferrer" id="headerBuySharesBtn" data-i18n="headerBuySharesBtn" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-[#141414] text-emerald-400 border border-emerald-500/30 font-black text-[10px] sm:text-xs shadow hover:bg-[#1c1c1c] transition whitespace-nowrap cursor-pointer inline-flex items-center">شراء أسهم (200$)</a>
+                    <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" id="headerBuySharesBtn" data-i18n="headerBuySharesBtn" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-[#141414] text-emerald-400 border border-emerald-500/30 font-black text-[10px] sm:text-xs shadow hover:bg-[#1c1c1c] transition whitespace-nowrap cursor-pointer inline-flex items-center">شراء أسهم (200$)</a>
                 </div>
                 <div class="inline-flex items-center gap-1 shrink-0 -translate-x-2" role="group" aria-label="Language Switcher" dir="ltr">
                     <button type="button" onclick="setPlatformLanguage('ar')" data-lang-btn="ar" class="lang-pill-btn active-lang" title="العربية (الإمارات)">
@@ -417,11 +417,15 @@
                             <div class="amount-font text-6xl sm:text-7xl text-[#ffcc00] tracking-tight py-2" id="liveProfitDisplay">0.0000</div>
                             <div class="grid grid-cols-2 gap-2.5 mt-2">
                                 <button type="button" onclick="openWithdrawModal()" data-i18n="instantWithdrawBtn" class="w-full bg-orange-500 text-white font-black py-3.5 px-2 text-xs sm:text-sm rounded-2xl shadow-lg hover:bg-orange-600 transition cursor-pointer">سحب الأرباح الفوري</button>
-                                <a href="https://t.me/copysiorsupport" target="_blank" rel="noopener noreferrer" class="w-full bg-[#141414] hover:bg-[#1c1c1c] text-emerald-400 border border-emerald-500/30 font-black py-3.5 px-2 text-xs sm:text-sm rounded-2xl shadow-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" class="w-full bg-[#141414] hover:bg-[#1c1c1c] text-emerald-400 border border-emerald-500/30 font-black py-3.5 px-2 text-xs sm:text-sm rounded-2xl shadow-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
                                     <i class="fa-solid fa-chart-line text-emerald-400 text-sm"></i>
                                     <span data-i18n="buySharesCardBtn">شراء أسهم</span>
                                 </a>
                             </div>
+                            <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" class="w-full bg-[#141414] hover:bg-[#1c1c1c] text-red-400 border border-red-500/30 font-black py-3 px-2 text-xs rounded-2xl shadow-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-arrow-trend-down text-red-400 text-sm"></i>
+                                <span data-i18n="requestSellSharesBtn">طلب بيع أسهم</span>
+                            </a>
                             <div class="pt-1 space-y-1.5 flex flex-col items-center">
                                 <button type="button" id="reinvestBtn" onclick="executeReinvestProfits()" class="w-1/2 mx-auto bg-[#121212] text-gray-500 border border-[#222] font-black py-2.5 px-3 text-xs rounded-2xl transition flex items-center justify-center gap-1.5 cursor-pointer">
                                     <i class="fa-solid fa-rotate text-[11px] shrink-0"></i>
@@ -895,7 +899,7 @@
                     <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
                 </button>
 
-                <a href="https://t.me/copysiorsupport" target="_blank" rel="noopener noreferrer" onclick="toggleSidebar(false)" class="block p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl space-y-1 cursor-pointer transition">
+                <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" onclick="toggleSidebar(false)" class="block p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl space-y-1 cursor-pointer transition">
                     <div class="flex items-center justify-between text-gray-300 font-bold">
                         <span class="flex items-center gap-2.5"><i class="fa-solid fa-chart-line text-orange-500"></i> <span data-i18n="menuBuyShares">شراء أسهم (200$)</span></span>
                         <i class="fa-brands fa-telegram text-xs text-sky-400"></i>
@@ -913,7 +917,7 @@
                     <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
                 </button>
 
-                <a href="https://t.me/+TWOBTqPjn19iOTVk" target="_blank" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition">
+                <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition">
                     <span class="flex items-center gap-2.5"><i class="fa-brands fa-telegram text-sky-400 text-sm"></i> <span data-i18n="menuDirectSupport">الدعم الفني المباشر</span></span>
                     <i class="fa-solid fa-external-link text-[10px] text-gray-500"></i>
                 </a>
@@ -1383,6 +1387,7 @@
                 instantProfitLabel: "الربح التراكمي الفوري",
                 instantWithdrawBtn: "سحب الأرباح الفوري",
                 buySharesCardBtn: "شراء أسهم",
+                requestSellSharesBtn: "طلب بيع أسهم",
                 reinvestBtn: "إعادة استثمار",
                 reinvestExclusiveNotice: "إعادة الاستثمار ميزة حصرية للحسابات النشطة التي لا يقل رصيدها الاستثماري عن 100 دولار",
                 reinvestActiveNow: "متاح الآن • ينتهي التفعيل خلال:",
@@ -1690,6 +1695,7 @@
                 instantProfitLabel: "Live Cumulative Profit",
                 instantWithdrawBtn: "Instant Profit Withdrawal",
                 buySharesCardBtn: "Buy Shares",
+                requestSellSharesBtn: "Request to Sell Shares",
                 reinvestBtn: "Reinvest",
                 reinvestExclusiveNotice: "Reinvestment is an exclusive feature for active accounts with at least $100 in investment capital",
                 reinvestActiveNow: "Available now • Window closes in:",
