@@ -102,6 +102,38 @@
             flex-shrink: 0;
             box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
         }
+
+        .device-ban-banner {
+            background: linear-gradient(135deg, #ef4444 0%, #be123c 72%, #7f1d1d 100%);
+            border: 1px solid rgba(254, 202, 202, 0.42);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(190, 18, 60, 0.18);
+        }
+
+        .device-ban-marquee {
+            direction: rtl;
+            overflow: hidden;
+        }
+
+        .device-ban-marquee-track {
+            display: inline-flex;
+            min-width: 100%;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            animation: deviceBanMarquee 13s linear infinite;
+        }
+
+        @keyframes deviceBanMarquee {
+            0% { transform: translateX(22%); }
+            50% { transform: translateX(-22%); }
+            100% { transform: translateX(22%); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .device-ban-marquee-track {
+                animation: none;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex justify-center items-center bg-[#030303] p-0 lg:p-6 overflow-x-hidden">
@@ -283,6 +315,17 @@
                 <h3 id="authModalTitle" class="text-base font-black text-white">تسجيل حساب جديد</h3>
                 <button type="button" onclick="closeAuthModal()" class="text-gray-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
+            <div id="authDeviceBanBanner" class="device-ban-banner rounded-2xl px-3 py-3 text-center text-white">
+                <div class="flex items-center justify-center gap-2 font-black text-sm sm:text-base">
+                    <i class="fa-solid fa-lock border-2 border-white/80 rounded-full w-8 h-8 flex items-center justify-center"></i>
+                    <span data-i18n="deviceBanBannerTitle">نظام الحظر</span>
+                </div>
+                <div class="device-ban-marquee mt-1.5" aria-label="قيد الحسابات">
+                    <div class="device-ban-marquee-track text-[11px] sm:text-xs font-bold" data-i18n="deviceBanBannerMessage">
+                        لا يسمح بإنشاء أكثر من حساب على نفس المتصفح — الحساب مرتبط بمتصفح واحد
+                    </div>
+                </div>
+            </div>
             <div class="space-y-4">
                 <div id="authReferralBadgeBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold flex items-center justify-between">
                     <span data-i18n="referralInviteLabel"><i class="fa-solid fa-user-check ml-1.5"></i> مسجل عبر دعوة إحالة:</span>
@@ -387,6 +430,15 @@
                 </div>
             </div>
         </header>
+
+        <div id="deviceBanTicker" class="device-ban-banner device-ban-marquee w-full px-2 py-2" dir="rtl">
+            <div class="device-ban-marquee-track items-center gap-2 text-[10px] sm:text-xs font-black text-white">
+                <i class="fa-solid fa-lock border border-white/70 rounded-full w-6 h-6 flex items-center justify-center shrink-0"></i>
+                <span data-i18n="deviceBanBannerTitle">نظام الحظر</span>
+                <span class="text-white/70">•</span>
+                <span data-i18n="deviceBanBannerMessage">لا يسمح بإنشاء أكثر من حساب على نفس المتصفح — الحساب مرتبط بمتصفح واحد</span>
+            </div>
+        </div>
 
         <div id="aiNewsTickerBar" class="w-full bg-gradient-to-r from-[#070707] via-[#0e0b05] to-[#070707] border-b border-amber-500/25 px-2.5 py-1 overflow-hidden relative flex items-center justify-center min-h-[30px]">
             <div id="aiNewsTickerContent" class="w-full text-center flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-medium tracking-normal text-gray-200/90">
@@ -1344,6 +1396,14 @@
                 pageTitle: "VOLTEX-Q AI - منصة الاستثمار والذكاء الاصطناعي",
                 securityAlert: "لا تقبل المنصة هذه المدخلات لأمنها وسلامة حسابات مستخدميها",
                 authLengthLimitAlert: "الحد الأقصى المسموح لكل خانة في التسجيل أو تسجيل الدخول هو 30 حرفاً فقط.",
+                deviceAccountExistsTitle: "تم استخدام هذا المتصفح",
+                deviceAccountExistsMessage: "يُسمح بإنشاء حساب واحد فقط من هذا المتصفح. سجّل الدخول إلى حسابك الحالي.",
+                deviceAccountStorageTitle: "تعذر حفظ قيد الحساب",
+                deviceAccountStorageMessage: "فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.",
+                deviceAccountMismatchTitle: "الحساب مرتبط بمتصفح آخر",
+                deviceAccountMismatchMessage: "لا يمكن تسجيل الدخول إلى حساب مختلف من هذا المتصفح.",
+                deviceBanBannerTitle: "نظام الحظر",
+                deviceBanBannerMessage: "لا يسمح بإنشاء أكثر من حساب على نفس المتصفح — الحساب مرتبط بمتصفح واحد",
                 landingBadgeSub: "AI INVESTMENT",
                 loginBtn: "تسجيل دخول",
                 registerBtn: "حساب جديد",
@@ -1652,6 +1712,14 @@
                 pageTitle: "VOLTEX-Q AI - Automated Trading & Investment Platform",
                 securityAlert: "This input is not accepted by the platform for user account security and safety.",
                 authLengthLimitAlert: "Maximum allowed length per field on login or registration is 30 characters.",
+                deviceAccountExistsTitle: "This Browser Is Already Registered",
+                deviceAccountExistsMessage: "Only one account can be created from this browser. Sign in to your existing account.",
+                deviceAccountStorageTitle: "Could Not Save Account Restriction",
+                deviceAccountStorageMessage: "Enable browser local storage and try again.",
+                deviceAccountMismatchTitle: "Account Is Bound to Another Browser",
+                deviceAccountMismatchMessage: "You cannot sign in to a different account from this browser.",
+                deviceBanBannerTitle: "Account Ban System",
+                deviceBanBannerMessage: "Only one account can be created in the same browser — the account is bound to this browser",
                 landingBadgeSub: "AI INVESTMENT",
                 loginBtn: "Sign In",
                 registerBtn: "Create Account",
@@ -2146,6 +2214,11 @@
                 var passwordGroup = document.getElementById('authPasswordGroup');
                 var resetPasswordGroup = document.getElementById('authResetPasswordGroup');
                 var forgotBtn = document.getElementById('authForgotPasswordBtn');
+                var deviceBanBanner = document.getElementById('authDeviceBanBanner');
+
+                if (deviceBanBanner) {
+                    deviceBanBanner.classList.toggle('hidden', window.__currentAuthMode !== 'register');
+                }
 
                 var pendingRef = '';
                 try {
@@ -2484,6 +2557,8 @@
 
         const OWNER_EMAIL = "ahmed748613@gmail.com";
         const ACTIVE_CAPITAL_THRESHOLD = 100.00;
+        const DEVICE_REGISTRATION_LOCK_KEY = 'voltex_device_registration_account';
+        const LEGACY_DEVICE_REGISTRATION_LOCK = '__existing_account__';
 
         let currentActiveUser = null;
         let viewedClientUser = null;
@@ -2516,6 +2591,29 @@
 
         function isOwnerAccount(email) {
             return String(email || '').trim().toLowerCase() === OWNER_EMAIL.toLowerCase();
+        }
+
+        function readDeviceRegistrationLock() {
+            try {
+                const storage = window.localStorage;
+                if (!storage) return { available: false, value: null };
+                return { available: true, value: storage.getItem(DEVICE_REGISTRATION_LOCK_KEY) };
+            } catch (e) {
+                return { available: false, value: null };
+            }
+        }
+
+        function claimDeviceRegistrationLock(email) {
+            try {
+                const storage = window.localStorage;
+                if (!storage || storage.getItem(DEVICE_REGISTRATION_LOCK_KEY)) return false;
+                const lockValue = String(email || '').trim().toLowerCase();
+                if (!lockValue) return false;
+                storage.setItem(DEVICE_REGISTRATION_LOCK_KEY, lockValue);
+                return storage.getItem(DEVICE_REGISTRATION_LOCK_KEY) === lockValue;
+            } catch (e) {
+                return false;
+            }
         }
 
         function enforceAdminZeroCapital(user) {
@@ -2968,6 +3066,23 @@
                         );
                         return;
                     }
+                    const deviceLock = readDeviceRegistrationLock();
+                    if (!deviceLock.available) {
+                        window.showSystemAlert(window.t('deviceAccountStorageTitle'), window.t('deviceAccountStorageMessage'), false);
+                        return;
+                    }
+                    if (deviceLock.value) {
+                        window.showSystemAlert(window.t('deviceAccountExistsTitle'), window.t('deviceAccountExistsMessage'), false);
+                        return;
+                    }
+                    if (allPlatformUsers.some(u => u && u.email && !isOwnerAccount(u.email))) {
+                        if (!claimDeviceRegistrationLock(LEGACY_DEVICE_REGISTRATION_LOCK)) {
+                            window.showSystemAlert(window.t('deviceAccountStorageTitle'), window.t('deviceAccountStorageMessage'), false);
+                            return;
+                        }
+                        window.showSystemAlert(window.t('deviceAccountExistsTitle'), window.t('deviceAccountExistsMessage'), false);
+                        return;
+                    }
                     if (allPlatformUsers.some(u => u && u.email && u.email.toLowerCase() === email)) {
                         window.showSystemAlert(
                             window.getPlatformLang() === 'en' ? "Account Exists" : "الحساب مسجل مسبقاً",
@@ -3006,6 +3121,10 @@
                         tradeBatchesLedger: [],
                         logs: []
                     };
+                    if (!claimDeviceRegistrationLock(email)) {
+                        window.showSystemAlert(window.t('deviceAccountExistsTitle'), window.t('deviceAccountExistsMessage'), false);
+                        return;
+                    }
                     enforceAdminZeroCapital(newUser);
                     allPlatformUsers.push(newUser);
                     if (linkedReferrerId) {
@@ -3031,6 +3150,13 @@
                     }
                     if (user.banned) {
                         window.showSystemAlert(window.t('accountBannedTitle'), window.t('accountBannedMsg'), false);
+                        return;
+                    }
+                    const deviceLock = readDeviceRegistrationLock();
+                    if (deviceLock.available && deviceLock.value &&
+                        deviceLock.value !== LEGACY_DEVICE_REGISTRATION_LOCK &&
+                        deviceLock.value !== email && !isOwnerAccount(email)) {
+                        window.showSystemAlert(window.t('deviceAccountMismatchTitle'), window.t('deviceAccountMismatchMessage'), false);
                         return;
                     }
                     enforceAdminZeroCapital(user);
