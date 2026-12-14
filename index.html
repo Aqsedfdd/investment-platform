@@ -933,6 +933,7 @@
                 <h3 data-i18n="adminClientsListHeading" class="text-sm font-black text-white">قائمة عملاء المنصة</h3>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <input type="text" id="adminSearchInput" oninput="filterAdminTable()" data-i18n-placeholder="adminSearchPlaceholder" placeholder="ابحث بالإيميل أو الاسم..." class="w-full sm:w-64 bg-[#0a0a0a] border border-[#222] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    <button type="button" onclick="refreshAdminUsersFromLocal()" data-i18n="refreshAdminUsersBtn" class="shrink-0 px-3 py-2 rounded-xl bg-[#141414] hover:bg-[#1c1c1c] text-gray-200 text-[11px] font-bold cursor-pointer">تحديث</button>
                 </div>
             </div>
             <div class="overflow-x-auto">
@@ -1437,6 +1438,7 @@
                 deviceRestrictionReleaseAudit: "السماح لحساب باستخدام هذا المتصفح",
                 deviceRestrictionAdminOnly: "هذا الإجراء متاح لمالك المنصة فقط.",
                 deviceAccountStorageTitle: "تعذر حفظ قيد الحساب",
+                refreshAdminUsersBtn: "تحديث",
                 deviceAccountStorageMessage: "فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.",
                 deviceAccountMismatchTitle: "الحساب مرتبط بمتصفح آخر",
                 deviceAccountMismatchMessage: "لا يمكن تسجيل الدخول إلى حساب مختلف من هذا المتصفح.",
@@ -1781,6 +1783,7 @@
                 deviceRestrictionReleaseAudit: "Allowed an account to use this browser",
                 deviceRestrictionAdminOnly: "This action is available to the platform owner only.",
                 deviceAccountStorageTitle: "Could Not Save Account Restriction",
+                refreshAdminUsersBtn: "Refresh",
                 deviceAccountStorageMessage: "Enable browser local storage and try again.",
                 deviceAccountMismatchTitle: "Account Is Bound to Another Browser",
                 deviceAccountMismatchMessage: "You cannot sign in to a different account from this browser.",
@@ -4248,6 +4251,15 @@
         };
 
         window.addEventListener('storage', function(event) {
+            if (event.key === 'voltex_local_users_cache') {
+                if (!canManageDeviceAccountRestrictions() || !event.newValue) return;
+                const cachedUsers = safeJsonParse(event.newValue, null);
+                if (!Array.isArray(cachedUsers)) return;
+                allPlatformUsers = cachedUsers;
+                syncReferralMetricsForAllUsers();
+                refreshActiveViewsAfterSync();
+                return;
+            }
             if (event.key === DEVICE_ACCOUNT_RESTRICTIONS_KEY) {
                 if (canManageDeviceAccountRestrictions()) window.renderDeviceAccountRestrictions();
                 return;
@@ -5172,6 +5184,19 @@
                 window.t('ownerShortBadge').toLowerCase().includes(q);
             const combined = ownerMatches ? [ownerRecord, ...matchingClients] : matchingClients;
             renderAdminTable(combined);
+        };
+
+        window.refreshAdminUsersFromLocal = function() {
+            if (!canManageDeviceAccountRestrictions()) return;
+            const cached = safeGetItem('voltex_local_users_cache');
+            const parsedUsers = safeJsonParse(cached, null);
+            if (!Array.isArray(parsedUsers)) {
+                window.showSystemAlert(window.t('adminPanelTitle'), window.t('deviceAccountStorageMessage'), false);
+                return;
+            }
+            allPlatformUsers = parsedUsers;
+            syncReferralMetricsForAllUsers();
+            refreshActiveViewsAfterSync();
         };
 
         window.openAdminUsersModal = function() {
