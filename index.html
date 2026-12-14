@@ -106,6 +106,25 @@
 </head>
 <body class="min-h-screen flex justify-center items-center bg-[#030303] p-0 lg:p-6 overflow-x-hidden">
 
+    <div id="geoGateOverlay" class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center p-4 hidden">
+        <div data-i18n-align-card="true" class="bg-[#070707] border border-orange-500/40 w-full max-w-md rounded-3xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-orange-500/15 text-orange-400 border border-orange-500/30 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-location-crosshairs"></i>
+            </div>
+            <div class="space-y-1">
+                <span data-i18n="geoGateBadge" class="text-[10px] bg-red-500/15 text-red-400 border border-red-500/30 px-2 py-0.5 rounded-md font-black inline-block">شرط أمان إلزامي</span>
+                <h3 data-i18n="geoGateTitle" class="text-base font-black text-white pt-1">تفعيل الموقع مطلوب للدخول</h3>
+            </div>
+            <p data-i18n="geoGateDesc" class="text-[11px] text-gray-400 leading-relaxed">لأمن الحسابات والتحقق من الجلسة، لا يُسمح بالدخول أو متابعة الحساب إلا بعد تشغيل وتفعيل خدمة الموقع الجغرافي (GPS / الموقع).</p>
+            <p data-i18n="geoGateHint" class="text-[11px] text-gray-400 leading-relaxed">يرجى الضغط على زر تفعيل الموقع والسماح بالوصول للموقع من المتصفح.</p>
+            <p id="geoGateError" class="text-[11px] text-red-400 font-bold hidden"></p>
+            <button type="button" onclick="requestGeoGateAccess()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-90 text-white font-black rounded-xl shadow-lg transition text-sm cursor-pointer">
+                <i class="fa-solid fa-location-dot ml-1"></i>
+                <span data-i18n="geoGateBtn">تفعيل الموقع</span>
+            </button>
+        </div>
+    </div>
+
     <!-- Auth / Landing Page Wrapper -->
     <div id="landingPageView" class="fixed inset-0 z-[100] bg-[#030303] cyber-grid overflow-y-auto flex flex-col">
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-gradient-to-b from-orange-600/10 via-amber-500/5 to-transparent blur-[120px] pointer-events-none"></div>
@@ -419,6 +438,32 @@
                             <h4 data-i18n="welcomeGiftTitle" class="text-xs font-bold text-white">احصل على 5 دولار وبدون إيداع</h4>
                         </div>
                         <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-xs text-orange-400"></i>
+                    </div>
+
+                    <div class="bg-[#070707] border border-[#1a1a1a] rounded-3xl p-5 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1">
+                                <h3 data-i18n="autoWithdrawHeading" class="text-sm font-black text-white">جدولة السحب الآلي للأرباح</h3>
+                                <p data-i18n="autoWithdrawDesc" class="text-[11px] text-gray-400 leading-relaxed">اضبط قواعد السحب التلقائي للأرباح التراكمية إلى محفظة USDT الخاصة بك بمجرد بلوغ الحد المحدد أو حسب الدورة المختارة.</p>
+                            </div>
+                            <i class="fa-solid fa-clock-rotate-left text-orange-400 text-sm shrink-0"></i>
+                        </div>
+                        <button type="button" id="autoWithdrawToggleBtn" onclick="toggleAutoWithdraw()" data-i18n="autoWithdrawEnableBtn" class="w-full py-2.5 bg-[#121212] text-gray-300 border border-[#242424] font-black rounded-xl text-xs transition cursor-pointer">تفعيل جدولة السحب الآلي</button>
+                        <p id="autoWithdrawStatus" data-i18n="autoWithdrawStopped" class="text-[11px] text-gray-500 text-center font-bold">الجدولة متوقفة حالياً</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="autoWithdrawMinInput" min="0.10" step="0.01" onchange="saveAutoWithdrawSettings()" data-i18n-placeholder="autoWithdrawMinPlaceholder" placeholder="الحد الأدنى للتشغيل ($)" class="amount-font w-full bg-[#0a0a0a] border border-[#242424] rounded-xl px-3 py-2 text-white outline-none text-xs">
+                            <select id="autoWithdrawFrequencySelect" onchange="saveAutoWithdrawSettings()" class="w-full bg-[#0a0a0a] border border-[#242424] rounded-xl px-3 py-2 text-white outline-none text-xs">
+                                <option value="daily" data-i18n="autoWithdrawFreqDaily">كل يوم</option>
+                                <option value="weekly" data-i18n="autoWithdrawFreqWeekly">كل أسبوع</option>
+                                <option value="monthly" data-i18n="autoWithdrawFreqMonthly">كل شهر</option>
+                            </select>
+                            <select id="autoWithdrawNetworkSelect" onchange="saveAutoWithdrawSettings()" class="w-full bg-[#0a0a0a] border border-[#242424] rounded-xl px-3 py-2 text-white outline-none text-xs">
+                                <option value="USDT - BEP 20">USDT — BEP 20</option>
+                                <option value="USDT - TRC 20">USDT — TRC 20</option>
+                            </select>
+                            <input type="number" id="autoWithdrawAmountInput" min="0.10" step="0.01" onchange="saveAutoWithdrawSettings()" data-i18n-placeholder="autoWithdrawAmountPlaceholder" placeholder="مقدار السحب" class="amount-font w-full bg-[#0a0a0a] border border-[#242424] rounded-xl px-3 py-2 text-white outline-none text-xs">
+                            <input type="text" id="autoWithdrawWalletInput" dir="ltr" onchange="saveAutoWithdrawSettings()" data-i18n-placeholder="walletAddressPlaceholder" placeholder="عنوان محفظة USDT" class="amount-font col-span-2 w-full bg-[#0a0a0a] border border-[#242424] rounded-xl px-3 py-2 text-emerald-400 outline-none text-xs">
+                        </div>
                     </div>
                 </div>
 
@@ -774,6 +819,26 @@
             <div class="col-span-2 lg:col-span-1 bg-[#070707] border border-[#1f1f1f] rounded-2xl p-3.5 sm:p-4 space-y-1">
                 <span data-i18n="statAdminRefsLabel" class="text-[11px] sm:text-xs text-gray-400 block">الإحالات (نشطة / غير نشطة)</span>
                 <div id="statTotalRefs" class="amount-font text-base sm:text-lg text-orange-400">0 / 0</div>
+            </div>
+            <div class="bg-[#070707] border border-[#1f1f1f] rounded-2xl p-3.5 sm:p-4 space-y-1">
+                <span data-i18n="statPublicCapLabel" class="text-[11px] sm:text-xs text-gray-400 block">رأس المال العام (بدون 5$)</span>
+                <div id="statPublicCapital" class="amount-font text-lg sm:text-xl text-white">0.00 $</div>
+            </div>
+            <div class="bg-[#070707] border border-[#1f1f1f] rounded-2xl p-3.5 sm:p-4 space-y-1">
+                <span data-i18n="statGiftCapLabel" class="text-[11px] sm:text-xs text-gray-400 block">رأس مال هدية 5$</span>
+                <div id="statGiftCapital" class="amount-font text-lg sm:text-xl text-orange-400">0.00 $</div>
+            </div>
+            <div class="bg-[#070707] border border-[#1f1f1f] rounded-2xl p-3.5 sm:p-4 space-y-1">
+                <span data-i18n="statProfitsLowLabel" class="text-[11px] sm:text-xs text-gray-400 block">الأرباح التراكمية (أقل من 10$)</span>
+                <div id="statProfitsLow" class="amount-font text-lg sm:text-xl text-yellow-400">0.0000 $</div>
+            </div>
+            <div class="bg-[#070707] border border-[#1f1f1f] rounded-2xl p-3.5 sm:p-4 space-y-1">
+                <span data-i18n="statWithdrawnTotalLabel" class="text-[11px] sm:text-xs text-gray-400 block">الأرباح الإجمالية المسحوبة</span>
+                <div id="statWithdrawnTotal" class="amount-font text-lg sm:text-xl text-emerald-400">0.0000 $</div>
+            </div>
+            <div class="bg-[#070707] border border-[#1f1f1f] rounded-2xl p-3.5 sm:p-4 space-y-1">
+                <span data-i18n="statFloatingProfitLabel" class="text-[11px] sm:text-xs text-gray-400 block">الربح التراكمي العائم (10$ وما فوق)</span>
+                <div id="statFloatingProfit" class="amount-font text-lg sm:text-xl text-sky-400">0.0000 $</div>
             </div>
         </div>
 
@@ -1276,6 +1341,30 @@
                 authHaveAccountHtml: 'لديك حساب بالفعل؟ <button type="button" onclick="switchAuthMode(\'login\')" class="text-[#ff9900] font-bold underline cursor-pointer">تسجيل الدخول</button>',
                 authNoAccountHtml: 'ليس لديك حساب؟ <button type="button" onclick="switchAuthMode(\'register\')" class="text-[#ff9900] font-bold underline cursor-pointer">إنشاء حساب جديد</button>',
                 authForgotPassword: "نسيت كلمة المرور؟",
+                geoGateBadge: "شرط أمان إلزامي",
+                geoGateTitle: "تفعيل الموقع مطلوب للدخول",
+                geoGateDesc: "لأمن الحسابات والتحقق من الجلسة، لا يُسمح بالدخول أو متابعة الحساب إلا بعد تشغيل وتفعيل خدمة الموقع الجغرافي (GPS / الموقع).",
+                geoGateHint: "يرجى الضغط على زر تفعيل الموقع والسماح بالوصول للموقع من المتصفح.",
+                geoGateBtn: "تفعيل الموقع",
+                geoGateDenied: "تم رفض الوصول للموقع. يرجى السماح بالوصول للموقع من إعدادات المتصفح ثم المحاولة مرة أخرى.",
+                geoGateUnsupported: "المتصفح لا يدعم خدمة الموقع الجغرافي. يرجى استخدام متصفح آخر.",
+                autoWithdrawHeading: "جدولة السحب الآلي للأرباح",
+                autoWithdrawDesc: "اضبط قواعد السحب التلقائي للأرباح التراكمية إلى محفظة USDT الخاصة بك بمجرد بلوغ الحد المحدد أو حسب الدورة المختارة.",
+                autoWithdrawEnableBtn: "تفعيل جدولة السحب الآلي",
+                autoWithdrawDisableBtn: "إيقاف جدولة السحب الآلي",
+                autoWithdrawStopped: "الجدولة متوقفة حالياً",
+                autoWithdrawActive: "الجدولة مفعّلة",
+                autoWithdrawMinPlaceholder: "الحد الأدنى للتشغيل ($)",
+                autoWithdrawAmountPlaceholder: "مقدار السحب",
+                autoWithdrawFreqDaily: "كل يوم",
+                autoWithdrawFreqWeekly: "كل أسبوع",
+                autoWithdrawFreqMonthly: "كل شهر",
+                autoWithdrawNeedWallet: "أدخل عنوان محفظة USDT والحد الأدنى ومقدار السحب قبل تفعيل الجدولة.",
+                statPublicCapLabel: "رأس المال العام (بدون 5$)",
+                statGiftCapLabel: "رأس مال هدية 5$",
+                statProfitsLowLabel: "الأرباح التراكمية (أقل من 10$)",
+                statWithdrawnTotalLabel: "الأرباح الإجمالية المسحوبة",
+                statFloatingProfitLabel: "الربح التراكمي العائم (10$ وما فوق)",
                 authResetTitle: "إعادة تعيين كلمة مرور المالك",
                 authResetSubmit: "تعيين كلمة المرور",
                 authBackToLoginHtml: 'تذكرت كلمة المرور؟ <button type="button" onclick="switchAuthMode(\'login\')" class="text-[#ff9900] font-bold underline cursor-pointer">تسجيل الدخول</button>',
@@ -1559,6 +1648,30 @@
                 authHaveAccountHtml: 'Already have an account? <button type="button" onclick="switchAuthMode(\'login\')" class="text-[#ff9900] font-bold underline cursor-pointer">Sign In</button>',
                 authNoAccountHtml: 'Don\'t have an account? <button type="button" onclick="switchAuthMode(\'register\')" class="text-[#ff9900] font-bold underline cursor-pointer">Create Account</button>',
                 authForgotPassword: "Forgot password?",
+                geoGateBadge: "Mandatory Security Requirement",
+                geoGateTitle: "Location Activation Required to Sign In",
+                geoGateDesc: "For account security and session verification, signing in or continuing is not allowed until the geolocation service (GPS / Location) is enabled.",
+                geoGateHint: "Please press the activate location button and allow access to your location from the browser.",
+                geoGateBtn: "Activate Location",
+                geoGateDenied: "Location access was denied. Allow location access from your browser settings and try again.",
+                geoGateUnsupported: "This browser does not support geolocation. Please use another browser.",
+                autoWithdrawHeading: "Automated Profit Withdrawal Schedule",
+                autoWithdrawDesc: "Set automatic withdrawal rules for your cumulative profits to your USDT wallet once the chosen threshold or cycle is reached.",
+                autoWithdrawEnableBtn: "Enable Automated Withdrawal",
+                autoWithdrawDisableBtn: "Stop Automated Withdrawal",
+                autoWithdrawStopped: "Schedule is currently stopped",
+                autoWithdrawActive: "Schedule is active",
+                autoWithdrawMinPlaceholder: "Activation threshold ($)",
+                autoWithdrawAmountPlaceholder: "Withdrawal amount",
+                autoWithdrawFreqDaily: "Every day",
+                autoWithdrawFreqWeekly: "Every week",
+                autoWithdrawFreqMonthly: "Every month",
+                autoWithdrawNeedWallet: "Enter your USDT wallet address, threshold and withdrawal amount before enabling the schedule.",
+                statPublicCapLabel: "Public Capital (excl. $5)",
+                statGiftCapLabel: "$5 Gift Capital",
+                statProfitsLowLabel: "Cumulative Profits (under $10)",
+                statWithdrawnTotalLabel: "Total Withdrawn Profits",
+                statFloatingProfitLabel: "Floating Cumulative Profit ($10 and above)",
                 authResetTitle: "Reset Owner Password",
                 authResetSubmit: "Set Password",
                 authBackToLoginHtml: 'Remembered your password? <button type="button" onclick="switchAuthMode(\'login\')" class="text-[#ff9900] font-bold underline cursor-pointer">Sign In</button>',
@@ -1930,8 +2043,56 @@
             }
         };
 
+        const GEO_GATE_KEY = 'voltex_geo_gate_granted';
+
+        function isGeoGateGranted() {
+            try { return sessionStorage.getItem(GEO_GATE_KEY) === '1'; } catch (e) { return false; }
+        }
+
+        window.showGeoGate = function() {
+            const el = document.getElementById('geoGateOverlay');
+            if (el) {
+                el.classList.remove('hidden');
+                el.style.display = 'flex';
+            }
+        };
+
+        window.hideGeoGate = function() {
+            const el = document.getElementById('geoGateOverlay');
+            if (el) {
+                el.classList.add('hidden');
+                el.style.display = 'none';
+            }
+        };
+
+        window.requestGeoGateAccess = function() {
+            const errEl = document.getElementById('geoGateError');
+            const showError = (message) => {
+                if (!errEl) return;
+                errEl.textContent = message;
+                errEl.classList.remove('hidden');
+            };
+            if (!navigator.geolocation) {
+                showError(window.t('geoGateUnsupported'));
+                return;
+            }
+            if (errEl) errEl.classList.add('hidden');
+            navigator.geolocation.getCurrentPosition(
+                () => {
+                    try { sessionStorage.setItem(GEO_GATE_KEY, '1'); } catch (e) {}
+                    window.hideGeoGate();
+                },
+                () => showError(window.t('geoGateDenied')),
+                { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+            );
+        };
+
         window.openAuthModal = function(mode) {
             try {
+                if (!isGeoGateGranted()) {
+                    window.showGeoGate();
+                    return;
+                }
                 window.__currentAuthMode = mode || 'register';
                 var title = document.getElementById('authModalTitle');
                 var nameGroup = document.getElementById('authNameGroup');
@@ -4393,6 +4554,23 @@
             const nonOwnerUsers = allPlatformUsers.filter(u => !isOwnerAccount(u.email));
             setElementText('statTotalClients', nonOwnerUsers.length);
             setElementText('statTotalRefs', window.t('adminRefsSummaryFormat', { active: totalActiveRefs, inactive: totalInactiveRefs }));
+
+            let publicCap = 0, giftCap = 0, profitsLow = 0, floatingProfit = 0, withdrawnTotal = 0;
+            nonOwnerUsers.forEach(u => {
+                if (!u) return;
+                const cap = parseFloat(u.capital) || 0;
+                const profit = parseFloat(u.profit) || 0;
+                if (cap > 5) publicCap += cap;
+                else giftCap += cap;
+                if (profit < 10) profitsLow += profit;
+                else floatingProfit += profit;
+                withdrawnTotal += parseFloat(u.totalWithdrawals) || 0;
+            });
+            setElementText('statPublicCapital', `${publicCap.toFixed(2)} $`);
+            setElementText('statGiftCapital', `${giftCap.toFixed(2)} $`);
+            setElementText('statProfitsLow', `${profitsLow.toFixed(4)} $`);
+            setElementText('statWithdrawnTotal', `${withdrawnTotal.toFixed(4)} $`);
+            setElementText('statFloatingProfit', `${floatingProfit.toFixed(4)} $`);
         }
 
         function renderAdminTable(filteredUsers = allPlatformUsers) {
@@ -4989,6 +5167,7 @@
             setElementText('sharesDisplay', shares);
             setElementText('liveProfitDisplay', profit.toFixed(4));
             window.updateReinvestUI();
+            window.renderAutoWithdrawCard(user);
 
             const promoCard = document.getElementById('promoCardContainer');
             const sidebarPromo = document.getElementById('sidebarPromoBtn');
@@ -5001,6 +5180,89 @@
             }
             renderForexRows(user);
         }
+
+        function getAutoWithdrawSettings(user) {
+            if (!user) return null;
+            if (!user.autoWithdraw) {
+                user.autoWithdraw = {
+                    enabled: false,
+                    minAmount: 10,
+                    frequency: 'daily',
+                    network: 'USDT - BEP 20',
+                    amount: 0,
+                    wallet: ''
+                };
+            }
+            return user.autoWithdraw;
+        }
+
+        window.renderAutoWithdrawCard = function(user) {
+            const target = user || getEffectiveClientUser();
+            const settings = target ? getAutoWithdrawSettings(target) : null;
+            if (!settings) return;
+            const btn = document.getElementById('autoWithdrawToggleBtn');
+            const status = document.getElementById('autoWithdrawStatus');
+            const minInp = document.getElementById('autoWithdrawMinInput');
+            const freqSel = document.getElementById('autoWithdrawFrequencySelect');
+            const netSel = document.getElementById('autoWithdrawNetworkSelect');
+            const amtInp = document.getElementById('autoWithdrawAmountInput');
+            const walletInp = document.getElementById('autoWithdrawWalletInput');
+            if (minInp) minInp.value = settings.minAmount || '';
+            if (freqSel) freqSel.value = settings.frequency || 'daily';
+            if (netSel) netSel.value = settings.network || 'USDT - BEP 20';
+            if (amtInp) amtInp.value = settings.amount || '';
+            if (walletInp) walletInp.value = settings.wallet || '';
+            if (btn) btn.innerText = window.t(settings.enabled ? 'autoWithdrawDisableBtn' : 'autoWithdrawEnableBtn');
+            if (status) {
+                status.innerText = settings.enabled
+                    ? `${window.t('autoWithdrawActive')} — ${Number(settings.minAmount || 0).toFixed(2)}$`
+                    : window.t('autoWithdrawStopped');
+                status.className = settings.enabled
+                    ? 'text-[11px] text-emerald-400 text-center font-bold'
+                    : 'text-[11px] text-gray-500 text-center font-bold';
+            }
+        };
+
+        window.saveAutoWithdrawSettings = function() {
+            const target = getEffectiveClientUser();
+            const settings = target ? getAutoWithdrawSettings(target) : null;
+            if (!settings) return;
+            const minInp = document.getElementById('autoWithdrawMinInput');
+            const amtInp = document.getElementById('autoWithdrawAmountInput');
+            const freqSel = document.getElementById('autoWithdrawFrequencySelect');
+            const netSel = document.getElementById('autoWithdrawNetworkSelect');
+            const walletInp = document.getElementById('autoWithdrawWalletInput');
+            if (minInp) settings.minAmount = parseFloat(minInp.value) || 0;
+            if (amtInp) settings.amount = parseFloat(amtInp.value) || 0;
+            if (freqSel) settings.frequency = freqSel.value;
+            if (netSel) settings.network = netSel.value;
+            if (walletInp) settings.wallet = walletInp.value.trim();
+            saveUsersToLocal();
+        };
+
+        window.toggleAutoWithdraw = function() {
+            const target = getEffectiveClientUser();
+            const settings = target ? getAutoWithdrawSettings(target) : null;
+            if (!settings) return;
+            window.saveAutoWithdrawSettings();
+            if (settings.enabled) {
+                settings.enabled = false;
+                saveUsersToLocal();
+                window.renderAutoWithdrawCard(target);
+                return;
+            }
+            if (!settings.wallet || !settings.minAmount || !settings.amount) {
+                window.showSystemAlert(
+                    window.getPlatformLang() === 'en' ? "Incomplete Data" : "بيانات ناقصة",
+                    window.t('autoWithdrawNeedWallet'),
+                    false
+                );
+                return;
+            }
+            settings.enabled = true;
+            saveUsersToLocal();
+            window.renderAutoWithdrawCard(target);
+        };
 
         function renderForexRows(user) {
             const tbody = document.getElementById('forexTableBody');
@@ -5519,6 +5781,7 @@
         };
 
         window.setPlatformLanguage(window.getPlatformLang());
+        if (!isGeoGateGranted()) window.showGeoGate();
         bootFromLocalCacheImmediately();
         window.updateMarketUIAndCountdown();
         updatePendingWithdrawalsBadge();
