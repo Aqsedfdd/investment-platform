@@ -338,7 +338,7 @@
             </div>
 
             <div class="flex items-center justify-start gap-1.5 sm:gap-2 flex-1 min-w-0 order-2 sm:order-3 -translate-x-2" dir="ltr">
-                <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" data-i18n-title="telegramChannelTitle" title="قناة تيليجرام الرسمية" class="tg-pulse w-7 h-7 sm:w-9 sm:h-9 rounded-full overflow-hidden flex items-center justify-center transition shrink-0">
+                <a href="#" data-tg-request="support" target="_blank" rel="noopener noreferrer" data-i18n-title="telegramChannelTitle" title="قناة تيليجرام الرسمية" class="tg-pulse w-7 h-7 sm:w-9 sm:h-9 rounded-full overflow-hidden flex items-center justify-center transition shrink-0">
                     <svg viewBox="0 0 240 240" class="w-full h-full block">
                         <defs>
                             <linearGradient id="tgGrad" x1="0.5" y1="0" x2="0.5" y2="1">
@@ -358,7 +358,7 @@
             <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto order-3 sm:order-2">
                 <div class="flex items-center gap-1.5">
                     <button type="button" onclick="handleHeaderActionClick()" id="headerMainActionBtn" data-i18n="headerWithdrawBtn" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-orange-500 text-white font-black text-[10px] sm:text-xs shadow hover:bg-orange-600 transition whitespace-nowrap cursor-pointer">سحب الأرباح</button>
-                    <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" id="headerBuySharesBtn" data-i18n="headerBuySharesBtn" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-[#141414] text-emerald-400 border border-emerald-500/30 font-black text-[10px] sm:text-xs shadow hover:bg-[#1c1c1c] transition whitespace-nowrap cursor-pointer inline-flex items-center">شراء أسهم (200$)</a>
+                    <a href="#" data-tg-request="buy" target="_blank" rel="noopener noreferrer" id="headerBuySharesBtn" data-i18n="headerBuySharesBtn" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-[#141414] text-emerald-400 border border-emerald-500/30 font-black text-[10px] sm:text-xs shadow hover:bg-[#1c1c1c] transition whitespace-nowrap cursor-pointer inline-flex items-center">شراء أسهم (200$)</a>
                 </div>
                 <div class="inline-flex items-center gap-1 shrink-0 -translate-x-2" role="group" aria-label="Language Switcher" dir="ltr">
                     <button type="button" onclick="setPlatformLanguage('ar')" data-lang-btn="ar" class="lang-pill-btn active-lang" title="العربية (الإمارات)">
@@ -417,12 +417,12 @@
                             <div class="amount-font text-6xl sm:text-7xl text-[#ffcc00] tracking-tight py-2" id="liveProfitDisplay">0.0000</div>
                             <div class="grid grid-cols-2 gap-2.5 mt-2">
                                 <button type="button" onclick="openWithdrawModal()" data-i18n="instantWithdrawBtn" class="w-full bg-orange-500 text-white font-black py-3.5 px-2 text-xs sm:text-sm rounded-2xl shadow-lg hover:bg-orange-600 transition cursor-pointer">سحب الأرباح الفوري</button>
-                                <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" class="w-full bg-[#141414] hover:bg-[#1c1c1c] text-emerald-400 border border-emerald-500/30 font-black py-3.5 px-2 text-xs sm:text-sm rounded-2xl shadow-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                <a href="#" data-tg-request="buy" target="_blank" rel="noopener noreferrer" class="w-full bg-[#141414] hover:bg-[#1c1c1c] text-emerald-400 border border-emerald-500/30 font-black py-3.5 px-2 text-xs sm:text-sm rounded-2xl shadow-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
                                     <i class="fa-solid fa-chart-line text-emerald-400 text-sm"></i>
                                     <span data-i18n="buySharesCardBtn">شراء أسهم</span>
                                 </a>
                             </div>
-                            <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" class="w-full bg-[#141414] hover:bg-[#1c1c1c] text-red-400 border border-red-500/30 font-black py-3 px-2 text-xs rounded-2xl shadow-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <a href="#" data-tg-request="sell" target="_blank" rel="noopener noreferrer" class="w-full bg-[#141414] hover:bg-[#1c1c1c] text-red-400 border border-red-500/30 font-black py-3 px-2 text-xs rounded-2xl shadow-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
                                 <i class="fa-solid fa-arrow-trend-down text-red-400 text-sm"></i>
                                 <span data-i18n="requestSellSharesBtn">طلب بيع أسهم</span>
                             </a>
@@ -899,7 +899,7 @@
                     <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
                 </button>
 
-                <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" onclick="toggleSidebar(false)" class="block p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl space-y-1 cursor-pointer transition">
+                <a href="#" data-tg-request="buy" target="_blank" rel="noopener noreferrer" onclick="toggleSidebar(false)" class="block p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl space-y-1 cursor-pointer transition">
                     <div class="flex items-center justify-between text-gray-300 font-bold">
                         <span class="flex items-center gap-2.5"><i class="fa-solid fa-chart-line text-orange-500"></i> <span data-i18n="menuBuyShares">شراء أسهم (200$)</span></span>
                         <i class="fa-brands fa-telegram text-xs text-sky-400"></i>
@@ -917,7 +917,12 @@
                     <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
                 </button>
 
-                <a href="https://t.me/VoltaxDeskAI" target="_blank" rel="noopener noreferrer" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition">
+                <a href="#" data-tg-request="deposit" target="_blank" rel="noopener noreferrer" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-dollar-to-slot text-emerald-400"></i> <span>طلب إيداع رصيد</span></span>
+                    <i class="fa-brands fa-telegram text-xs text-sky-400"></i>
+                </a>
+
+                <a href="#" data-tg-request="support" target="_blank" rel="noopener noreferrer" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition">
                     <span class="flex items-center gap-2.5"><i class="fa-brands fa-telegram text-sky-400 text-sm"></i> <span data-i18n="menuDirectSupport">الدعم الفني المباشر</span></span>
                     <i class="fa-solid fa-external-link text-[10px] text-gray-500"></i>
                 </a>
@@ -1228,6 +1233,38 @@
                 }
             } catch (e) {}
         }
+
+        window.openTelegramRequest = function(type) {
+            try {
+                const activeUser = typeof getEffectiveClientUser === 'function'
+                    ? getEffectiveClientUser()
+                    : (typeof currentActiveUser !== 'undefined' ? currentActiveUser : null);
+                const id = activeUser && activeUser.id ? activeUser.id : 'غير مسجل';
+                const name = activeUser && activeUser.name ? activeUser.name : 'غير معروف';
+                const email = activeUser && activeUser.email ? activeUser.email : 'غير مسجل';
+                const isEn = typeof getPlatformLang === 'function' && getPlatformLang() === 'en';
+                const requests = {
+                    buy: isEn ? 'I want to buy shares.' : 'أريد شراء أسهم.',
+                    sell: isEn ? 'I want to request a share sale.' : 'أريد تقديم طلب بيع أسهم.',
+                    deposit: isEn ? 'I want to request a deposit.' : 'أريد تقديم طلب إيداع رصيد.',
+                    support: isEn ? 'I need technical support.' : 'أحتاج دعمًا فنيًا.'
+                };
+                const message = isEn
+                    ? `Hello VoltaxDeskAI,\n\n${requests[type] || requests.support}\n\nClient ID: ${id}\nName: ${name}\nEmail: ${email}`
+                    : `مرحباً VoltaxDeskAI,\n\n${requests[type] || requests.support}\n\nمعرف العميل: ${id}\nالاسم: ${name}\nالبريد: ${email}`;
+                const url = `https://t.me/VoltaxDeskAI?text=${encodeURIComponent(message)}`;
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } catch (e) {
+                window.open('https://t.me/VoltaxDeskAI', '_blank', 'noopener,noreferrer');
+            }
+        };
+
+        document.addEventListener('click', function(event) {
+            const link = event.target.closest('[data-tg-request]');
+            if (!link) return;
+            event.preventDefault();
+            window.openTelegramRequest(link.getAttribute('data-tg-request'));
+        });
 
         window.closeModal = function(modalId) {
             try {
@@ -2171,6 +2208,19 @@
 
         window.submitAuthForm = function() {
             try {
+                const button = document.getElementById('authSubmitBtn');
+                if (button && button.disabled) return;
+                if (button) {
+                    button.disabled = true;
+                    button.classList.add('opacity-70', 'cursor-wait');
+                    const originalText = button.innerText;
+                    button.innerText = window.getPlatformLang() === 'en' ? 'Processing...' : 'جاري التنفيذ...';
+                    window.setTimeout(function() {
+                        button.disabled = false;
+                        button.classList.remove('opacity-70', 'cursor-wait');
+                        button.innerText = originalText;
+                    }, 1200);
+                }
                 if (window.__currentAuthMode === 'reset') {
                     window.submitOwnerPasswordReset();
                     return;
