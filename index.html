@@ -776,9 +776,25 @@
                     <h2 data-i18n="groupChatTitle" class="text-sm sm:text-base font-black text-white">المحادثة الجماعية بين العملاء</h2>
                     <p data-i18n="groupChatSubtitle" class="text-xs text-gray-400">مساحة مشتركة لجميع العملاء لتبادل الأفكار ومناقشة الصفقات لحظياً</p>
                 </div>
-                <button type="button" onclick="switchView('clientDashboardView')" data-i18n="backHomeBtn" class="px-4 py-2 bg-[#141414] hover:bg-[#1c1c1c] text-white font-bold rounded-xl text-xs transition cursor-pointer">العودة للرئيسية</button>
+                <div class="flex gap-2">
+                    <button id="groupChatAdminBackButton" type="button" onclick="returnToAdminDashboard()" data-i18n="returnToAdminDashboardBtn" class="hidden px-4 py-2 bg-[#141414] hover:bg-[#1c1c1c] text-white font-bold rounded-xl text-xs transition cursor-pointer">العودة للوحة الأدمن</button>
+                    <button id="groupChatHomeButton" type="button" onclick="switchView('clientDashboardView')" data-i18n="backHomeBtn" class="px-4 py-2 bg-[#141414] hover:bg-[#1c1c1c] text-white font-bold rounded-xl text-xs transition cursor-pointer">العودة للرئيسية</button>
+                </div>
             </div>
             <div class="bg-[#070707] border border-[#1a1a1a] rounded-3xl p-4 sm:p-5 space-y-4">
+                <div id="groupChatAdminControls" class="hidden p-3 rounded-2xl bg-sky-500/5 border border-sky-500/20 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p data-i18n="groupChatAdminTitle" class="text-xs font-black text-sky-300">إدارة الدردشة الجماعية</p>
+                        <span id="groupChatAdminStatus" class="text-[11px] text-gray-300"></span>
+                        <button id="groupChatToggleStateButton" type="button" onclick="toggleGroupChatClosed()" class="px-3 py-1.5 rounded-xl bg-rose-600/20 text-rose-300 text-[11px] font-bold cursor-pointer"></button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="groupChatUserSelect" class="flex-1 min-w-0 bg-[#0a0a0a] border border-[#242424] rounded-xl px-3 py-2 text-xs text-white outline-none"></select>
+                        <button id="groupChatBanUserButton" type="button" onclick="toggleGroupChatUserBan()" class="px-4 py-2 rounded-xl bg-amber-600/20 text-amber-300 text-xs font-bold cursor-pointer"></button>
+                    </div>
+                </div>
+                <p id="groupChatClosedNotice" data-i18n="groupChatClosedNotice" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center text-xs text-rose-300">الدردشة الجماعية مغلقة حاليًا من الإدارة.</p>
+                <p id="groupChatBanNotice" data-i18n="groupChatBanBlocked" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center text-xs text-amber-300">لا يمكن للحسابات المحظورة إرسال رسائل.</p>
                 <div id="groupChatMessages" class="h-[420px] overflow-y-auto space-y-3 p-2 bg-[#050505] rounded-2xl border border-[#141414]"></div>
                 <div class="flex gap-2">
                     <input type="text" id="groupChatInput" maxlength="500" data-i18n-placeholder="groupChatPlaceholder" placeholder="اكتب رسالة للجميع..." class="flex-1 bg-[#0a0a0a] border border-[#242424] focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-white outline-none" onkeydown="if(event.key==='Enter') sendGroupChatMessage()">
@@ -845,6 +861,12 @@
                         <i class="fa-solid fa-sliders"></i>
                     </div>
                     <span data-i18n="adminPlatformControlAction" class="text-[10px] sm:text-xs font-bold text-gray-200 text-center leading-tight">تحكم المنصة</span>
+                </button>
+                <button type="button" onclick="openAdminGroupChatPage()" class="flex flex-col items-center gap-1.5 group cursor-pointer">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-sky-600/20 border-2 border-sky-500 text-sky-400 group-hover:bg-sky-600 group-hover:text-white flex items-center justify-center text-lg sm:text-xl shadow-lg transition">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <span data-i18n="groupChatAdminAction" class="text-[10px] sm:text-xs font-bold text-gray-200 text-center leading-tight">إدارة الدردشة الجماعية</span>
                 </button>
                 <button type="button" onclick="exitAdminMode()" class="flex flex-col items-center gap-1.5 group cursor-pointer">
                     <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-600/20 border-2 border-red-500 text-red-400 group-hover:bg-red-600 group-hover:text-white flex items-center justify-center text-lg sm:text-xl shadow-lg transition">
@@ -1699,6 +1721,26 @@
                 groupChatEmpty: "لا توجد رسائل بعد — كن أول من يكتب.",
                 groupChatYou: "أنت",
                 groupChatBanBlocked: "لا يمكن للحسابات المحظورة إرسال رسائل.",
+                groupChatClosedNotice: "الدردشة الجماعية مغلقة حاليًا من الإدارة.",
+                groupChatClosedStatus: "الدردشة مغلقة",
+                groupChatOpenStatus: "الدردشة مفتوحة",
+                groupChatCloseBtn: "إغلاق الدردشة",
+                groupChatReopenBtn: "إعادة فتح الدردشة",
+                groupChatSelectUser: "اختر عميلًا لإدارة وصوله للدردشة",
+                groupChatBanUserBtn: "حظر من الدردشة",
+                groupChatUnbanUserBtn: "إلغاء الحظر من الدردشة",
+                groupChatAdminAction: "إدارة الدردشة الجماعية",
+                groupChatAdminTitle: "إدارة الدردشة الجماعية",
+                groupChatDeleteMessageBtn: "حذف الرسالة",
+                groupChatConfirmDelete: "هل تريد حذف هذه الرسالة من الدردشة الجماعية؟",
+                groupChatMessageDeleted: "حذف رسالة من الدردشة الجماعية",
+                groupChatUserBanned: "حظر عميل من الدردشة الجماعية",
+                groupChatUserUnbanned: "إلغاء حظر عميل من الدردشة الجماعية",
+                groupChatStateClosed: "إغلاق الدردشة الجماعية",
+                groupChatStateOpened: "إعادة فتح الدردشة الجماعية",
+                groupChatAdminOnly: "هذا الإجراء متاح للأدمن فقط.",
+                groupChatClosedBlocked: "الدردشة الجماعية مغلقة حاليًا. حاول لاحقًا.",
+                returnToAdminDashboardBtn: "العودة للوحة الأدمن",
                 bannedBadge: "محظور",
                 banAccountBtn: "حظر الحساب",
                 unbanAccountBtn: "إلغاء الحظر",
@@ -2015,6 +2057,26 @@
                 groupChatEmpty: "No messages yet — be the first to write.",
                 groupChatYou: "You",
                 groupChatBanBlocked: "Banned accounts cannot send messages.",
+                groupChatClosedNotice: "The group chat is currently closed by the administration.",
+                groupChatClosedStatus: "Chat closed",
+                groupChatOpenStatus: "Chat open",
+                groupChatCloseBtn: "Close chat",
+                groupChatReopenBtn: "Reopen chat",
+                groupChatSelectUser: "Select a client to manage group chat access",
+                groupChatBanUserBtn: "Ban from chat",
+                groupChatUnbanUserBtn: "Unban from chat",
+                groupChatAdminAction: "Manage Group Chat",
+                groupChatAdminTitle: "Group Chat Management",
+                groupChatDeleteMessageBtn: "Delete message",
+                groupChatConfirmDelete: "Delete this message from the group chat?",
+                groupChatMessageDeleted: "Deleted a group chat message",
+                groupChatUserBanned: "Banned a client from group chat",
+                groupChatUserUnbanned: "Unbanned a client from group chat",
+                groupChatStateClosed: "Closed the group chat",
+                groupChatStateOpened: "Reopened the group chat",
+                groupChatAdminOnly: "This action is available to administrators only.",
+                groupChatClosedBlocked: "The group chat is currently closed. Please try again later.",
+                returnToAdminDashboardBtn: "Return to Admin Dashboard",
                 bannedBadge: "Banned",
                 banAccountBtn: "Ban Account",
                 unbanAccountBtn: "Unban Account",
@@ -3811,6 +3873,12 @@
         };
 
         const GROUP_CHAT_STORAGE_KEY = 'voltex_group_chat_messages';
+        const GROUP_CHAT_BANS_STORAGE_KEY = 'voltex_group_chat_bans';
+        const GROUP_CHAT_CLOSED_STORAGE_KEY = 'voltex_group_chat_closed';
+
+        function canManageGroupChat() {
+            return Boolean(isAdminModeOn && !isImpersonating && currentActiveUser && isOwnerAccount(currentActiveUser.email));
+        }
 
         function getGroupChatMessages() {
             try {
@@ -3827,9 +3895,83 @@
             } catch (e) {}
         }
 
+        function getGroupChatBans() {
+            const parsed = safeJsonParse(safeGetItem(GROUP_CHAT_BANS_STORAGE_KEY), {});
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        }
+
+        function isGroupChatClosed() {
+            return safeGetItem(GROUP_CHAT_CLOSED_STORAGE_KEY) === 'true';
+        }
+
+        function renderGroupChatAdminControls() {
+            const controls = document.getElementById('groupChatAdminControls');
+            const adminBackButton = document.getElementById('groupChatAdminBackButton');
+            const homeButton = document.getElementById('groupChatHomeButton');
+            const closed = isGroupChatClosed();
+            const activeUser = getEffectiveClientUser();
+            const chatBanned = Boolean(activeUser && getGroupChatBans()[activeUser.id]);
+            const canManage = canManageGroupChat();
+
+            if (controls) controls.classList.toggle('hidden', !canManage);
+            if (adminBackButton) adminBackButton.classList.toggle('hidden', !canManage);
+            if (homeButton) homeButton.classList.toggle('hidden', canManage);
+
+            const status = document.getElementById('groupChatAdminStatus');
+            if (status) status.textContent = window.t(closed ? 'groupChatClosedStatus' : 'groupChatOpenStatus');
+            const toggleButton = document.getElementById('groupChatToggleStateButton');
+            if (toggleButton) {
+                toggleButton.textContent = window.t(closed ? 'groupChatReopenBtn' : 'groupChatCloseBtn');
+                toggleButton.className = `px-3 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer ${closed ? 'bg-emerald-600/20 text-emerald-300' : 'bg-rose-600/20 text-rose-300'}`;
+            }
+
+            const select = document.getElementById('groupChatUserSelect');
+            if (select && canManage) {
+                const selectedId = select.value;
+                const bans = getGroupChatBans();
+                select.replaceChildren();
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = window.t('groupChatSelectUser');
+                select.appendChild(placeholder);
+                allPlatformUsers.filter(user => user && !isOwnerAccount(user.email)).forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = `${user.name || user.email}${bans[user.id] ? ` · ${window.t('bannedBadge')}` : ''}`;
+                    select.appendChild(option);
+                });
+                if (allPlatformUsers.some(user => user && user.id === selectedId && !isOwnerAccount(user.email))) {
+                    select.value = selectedId;
+                }
+            }
+            window.updateGroupChatBanButton();
+
+            const closedNotice = document.getElementById('groupChatClosedNotice');
+            if (closedNotice) closedNotice.classList.toggle('hidden', !closed);
+            const banNotice = document.getElementById('groupChatBanNotice');
+            if (banNotice) banNotice.classList.toggle('hidden', !(chatBanned || Boolean(activeUser && activeUser.banned)));
+            const input = document.getElementById('groupChatInput');
+            const sendButton = input && input.parentElement ? input.parentElement.querySelector('button') : null;
+            const blocked = closed || chatBanned || Boolean(activeUser && activeUser.banned);
+            if (input) input.disabled = blocked;
+            if (sendButton) sendButton.disabled = blocked;
+        }
+
+        window.updateGroupChatBanButton = function() {
+            const select = document.getElementById('groupChatUserSelect');
+            const button = document.getElementById('groupChatBanUserButton');
+            if (!select || !button) return;
+            const userId = select.value;
+            const banned = Boolean(userId && getGroupChatBans()[userId]);
+            button.disabled = !canManageGroupChat() || !userId;
+            button.textContent = window.t(banned ? 'groupChatUnbanUserBtn' : 'groupChatBanUserBtn');
+            button.className = `px-4 py-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${banned ? 'bg-emerald-600/20 text-emerald-300' : 'bg-amber-600/20 text-amber-300'}`;
+        };
+
         function renderGroupChatMessages() {
             const box = document.getElementById('groupChatMessages');
             if (!box) return;
+            renderGroupChatAdminControls();
             const activeUser = getEffectiveClientUser();
             const messages = getGroupChatMessages();
             box.innerHTML = '';
@@ -3840,7 +3982,7 @@
                 box.appendChild(empty);
                 return;
             }
-            messages.forEach(msg => {
+            messages.forEach((msg, index) => {
                 if (!msg) return;
                 const mine = Boolean(activeUser && msg.userId === activeUser.id);
                 const wrap = document.createElement('div');
@@ -3848,6 +3990,14 @@
                 const meta = document.createElement('div');
                 meta.className = 'text-[10px] text-gray-500 mb-1 px-1';
                 meta.textContent = `${mine ? window.t('groupChatYou') : (msg.name || '---')} · ${msg.time || ''}`;
+                if (canManageGroupChat()) {
+                    const deleteButton = document.createElement('button');
+                    deleteButton.type = 'button';
+                    deleteButton.className = 'text-rose-400 hover:text-rose-300 underline mx-1 cursor-pointer';
+                    deleteButton.textContent = window.t('groupChatDeleteMessageBtn');
+                    deleteButton.addEventListener('click', () => window.deleteGroupChatMessage(index));
+                    meta.appendChild(deleteButton);
+                }
                 const bubble = document.createElement('div');
                 bubble.className = mine
                     ? 'max-w-[85%] bg-orange-500/15 border border-orange-500/30 text-white text-xs rounded-2xl rounded-tr-sm px-3.5 py-2.5 leading-relaxed break-words'
@@ -3867,12 +4017,79 @@
             renderGroupChatMessages();
         };
 
+        window.openAdminGroupChatPage = function() {
+            if (!canManageGroupChat()) return;
+            const adminEl = document.getElementById('adminDashboardView');
+            const appEl = document.getElementById('app');
+            if (adminEl) adminEl.classList.add('hidden');
+            if (appEl) appEl.classList.remove('hidden');
+            window.switchView('groupChatPageView');
+        };
+
+        window.returnToAdminDashboard = function() {
+            if (!canManageGroupChat()) return;
+            const appEl = document.getElementById('app');
+            const adminEl = document.getElementById('adminDashboardView');
+            if (appEl) appEl.classList.add('hidden');
+            if (adminEl) adminEl.classList.remove('hidden');
+            renderAdminStats();
+            renderAdminTable();
+        };
+
+        window.toggleGroupChatClosed = function() {
+            if (!canManageGroupChat()) {
+                window.showSystemAlert(window.t('adminPanelTitle'), window.t('groupChatAdminOnly'), false);
+                return;
+            }
+            const closed = !isGroupChatClosed();
+            safeSetItem(GROUP_CHAT_CLOSED_STORAGE_KEY, String(closed));
+            recordAdminAction('group_chat_state', window.t(closed ? 'groupChatStateClosed' : 'groupChatStateOpened'), null, null, '');
+            renderGroupChatMessages();
+        };
+
+        window.toggleGroupChatUserBan = function() {
+            if (!canManageGroupChat()) {
+                window.showSystemAlert(window.t('adminPanelTitle'), window.t('groupChatAdminOnly'), false);
+                return;
+            }
+            const select = document.getElementById('groupChatUserSelect');
+            const user = select ? allPlatformUsers.find(item => item && item.id === select.value) : null;
+            if (!user || isOwnerAccount(user.email)) return;
+            const bans = getGroupChatBans();
+            const banned = Boolean(bans[user.id]);
+            if (banned) delete bans[user.id];
+            else bans[user.id] = true;
+            safeSetItem(GROUP_CHAT_BANS_STORAGE_KEY, JSON.stringify(bans));
+            recordAdminAction('group_chat_ban', window.t(banned ? 'groupChatUserUnbanned' : 'groupChatUserBanned'), user, null, '');
+            renderGroupChatMessages();
+        };
+
+        window.deleteGroupChatMessage = function(index) {
+            if (!canManageGroupChat()) {
+                window.showSystemAlert(window.t('adminPanelTitle'), window.t('groupChatAdminOnly'), false);
+                return;
+            }
+            if (!window.confirm(window.t('groupChatConfirmDelete'))) return;
+            const messages = getGroupChatMessages();
+            const message = messages[index];
+            if (!message) return;
+            const user = allPlatformUsers.find(item => item && item.id === message.userId);
+            messages.splice(index, 1);
+            saveGroupChatMessages(messages);
+            recordAdminAction('group_chat_delete_message', window.t('groupChatMessageDeleted'), user || null, null, String(message.id || ''));
+            renderGroupChatMessages();
+        };
+
         window.sendGroupChatMessage = function() {
             try {
                 const activeUser = getEffectiveClientUser();
                 const input = document.getElementById('groupChatInput');
                 if (!activeUser || !input) return;
-                if (activeUser.banned) {
+                if (isGroupChatClosed()) {
+                    window.showSystemAlert(window.t('groupChatTitle'), window.t('groupChatClosedBlocked'), false);
+                    return;
+                }
+                if (activeUser.banned || getGroupChatBans()[activeUser.id]) {
                     window.showSystemAlert(window.t('accountBannedTitle'), window.t('groupChatBanBlocked'), false);
                     return;
                 }
@@ -3895,7 +4112,7 @@
         };
 
         window.addEventListener('storage', function(event) {
-            if (event.key !== GROUP_CHAT_STORAGE_KEY) return;
+            if (![GROUP_CHAT_STORAGE_KEY, GROUP_CHAT_BANS_STORAGE_KEY, GROUP_CHAT_CLOSED_STORAGE_KEY].includes(event.key)) return;
             const page = document.getElementById('groupChatPageView');
             if (page && !page.classList.contains('hidden')) renderGroupChatMessages();
         });
