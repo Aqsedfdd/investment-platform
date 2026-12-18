@@ -103,37 +103,6 @@
             box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
         }
 
-        .device-ban-banner {
-            background: linear-gradient(135deg, #ef4444 0%, #be123c 72%, #7f1d1d 100%);
-            border: 1px solid rgba(254, 202, 202, 0.42);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(190, 18, 60, 0.18);
-        }
-
-        .device-ban-marquee {
-            direction: rtl;
-            overflow: hidden;
-        }
-
-        .device-ban-marquee-track {
-            display: inline-flex;
-            min-width: 100%;
-            align-items: center;
-            justify-content: center;
-            white-space: nowrap;
-            animation: deviceBanMarquee 13s linear infinite;
-        }
-
-        @keyframes deviceBanMarquee {
-            0% { transform: translateX(22%); }
-            50% { transform: translateX(-22%); }
-            100% { transform: translateX(22%); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .device-ban-marquee-track {
-                animation: none;
-            }
-        }
     </style>
 </head>
 <body class="min-h-screen flex justify-center items-center bg-[#030303] p-0 lg:p-6 overflow-x-hidden">
@@ -315,17 +284,6 @@
                 <h3 id="authModalTitle" class="text-base font-black text-white">تسجيل حساب جديد</h3>
                 <button type="button" onclick="closeAuthModal()" class="text-gray-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
-            <div id="authDeviceBanBanner" class="device-ban-banner rounded-2xl px-3 py-3 text-center text-white">
-                <div class="flex items-center justify-center gap-2 font-black text-sm sm:text-base">
-                    <i class="fa-solid fa-lock border-2 border-white/80 rounded-full w-8 h-8 flex items-center justify-center"></i>
-                    <span data-i18n="deviceBanBannerTitle">نظام الحظر</span>
-                </div>
-                <div class="device-ban-marquee mt-1.5" aria-label="قيد الحسابات">
-                    <div class="device-ban-marquee-track text-[11px] sm:text-xs font-bold" data-i18n="deviceBanBannerMessage">
-                        لا يسمح بإنشاء أكثر من حساب على نفس المتصفح — الحساب مرتبط بمتصفح واحد
-                    </div>
-                </div>
-            </div>
             <div class="space-y-4">
                 <div id="authReferralBadgeBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold flex items-center justify-between">
                     <span data-i18n="referralInviteLabel"><i class="fa-solid fa-user-check ml-1.5"></i> مسجل عبر دعوة إحالة:</span>
@@ -430,15 +388,6 @@
                 </div>
             </div>
         </header>
-
-        <div id="deviceBanTicker" class="device-ban-banner device-ban-marquee w-full px-2 py-2" dir="rtl">
-            <div class="device-ban-marquee-track items-center gap-2 text-[10px] sm:text-xs font-black text-white">
-                <i class="fa-solid fa-lock border border-white/70 rounded-full w-6 h-6 flex items-center justify-center shrink-0"></i>
-                <span data-i18n="deviceBanBannerTitle">نظام الحظر</span>
-                <span class="text-white/70">•</span>
-                <span data-i18n="deviceBanBannerMessage">لا يسمح بإنشاء أكثر من حساب على نفس المتصفح — الحساب مرتبط بمتصفح واحد</span>
-            </div>
-        </div>
 
         <div id="aiNewsTickerBar" class="w-full bg-gradient-to-r from-[#070707] via-[#0e0b05] to-[#070707] border-b border-amber-500/25 px-2.5 py-1 overflow-hidden relative flex items-center justify-center min-h-[30px]">
             <div id="aiNewsTickerContent" class="w-full text-center flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-medium tracking-normal text-gray-200/90">
@@ -920,17 +869,12 @@
             </div>
         </div>
 
-        <section class="bg-[#070707] border border-amber-500/20 rounded-3xl p-4 sm:p-5 space-y-3">
-            <div>
-                <h3 data-i18n="deviceRestrictionAdminTitle" class="text-sm font-black text-amber-300">طلبات فك قيد تعدد الحسابات</h3>
-                <p data-i18n="deviceRestrictionAdminDesc" class="mt-1 text-[11px] leading-relaxed text-gray-400">تظهر هنا الحسابات المسجلة التي مُنعت من الدخول بسبب قيد هذا المتصفح. السماح للحساب ينقل القيد إليه دون حذف الحساب أو تغيير رصيده.</p>
-            </div>
-            <div id="deviceAccountRestrictionsList" class="space-y-2"></div>
-        </section>
-
         <div class="bg-[#070707] border border-[#1a1a1a] rounded-3xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-                <h3 data-i18n="adminClientsListHeading" class="text-sm font-black text-white">قائمة عملاء المنصة</h3>
+                <div class="space-y-1">
+                    <h3 data-i18n="adminClientsListHeading" class="text-sm font-black text-white">قائمة عملاء المنصة</h3>
+                    <span id="cloudSyncStatus" class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border"></span>
+                </div>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <input type="text" id="adminSearchInput" oninput="filterAdminTable()" data-i18n-placeholder="adminSearchPlaceholder" placeholder="ابحث بالإيميل أو الاسم..." class="w-full sm:w-64 bg-[#0a0a0a] border border-[#222] rounded-xl px-3 py-2 text-xs text-white outline-none">
                     <button type="button" onclick="refreshAdminUsersFromLocal()" data-i18n="refreshAdminUsersBtn" class="shrink-0 px-3 py-2 rounded-xl bg-[#141414] hover:bg-[#1c1c1c] text-gray-200 text-[11px] font-bold cursor-pointer">تحديث</button>
@@ -1427,23 +1371,11 @@
                 pageTitle: "VOLTEX-Q AI - منصة الاستثمار والذكاء الاصطناعي",
                 securityAlert: "لا تقبل المنصة هذه المدخلات لأمنها وسلامة حسابات مستخدميها",
                 authLengthLimitAlert: "الحد الأقصى المسموح لكل خانة في التسجيل أو تسجيل الدخول هو 30 حرفاً فقط.",
-                deviceAccountExistsTitle: "تم استخدام هذا المتصفح",
-                deviceAccountExistsMessage: "يُسمح بإنشاء حساب واحد فقط من هذا المتصفح. سجّل الدخول إلى حسابك الحالي.",
-                deviceRestrictionAdminTitle: "طلبات فك قيد تعدد الحسابات",
-                deviceRestrictionAdminDesc: "تظهر هنا الحسابات المسجلة التي مُنعت من الدخول بسبب قيد هذا المتصفح. السماح للحساب ينقل القيد إليه دون حذف الحساب أو تغيير رصيده.",
-                deviceRestrictionEmpty: "لا توجد حسابات بانتظار مراجعة قيد هذا المتصفح.",
-                deviceRestrictionBalanceLabel: "الرصيد المحفوظ",
-                deviceRestrictionAllowBtn: "السماح على هذا المتصفح",
-                deviceRestrictionReleased: "تم السماح للحساب على هذا المتصفح. لم يتم تغيير رصيده أو بياناته.",
-                deviceRestrictionReleaseAudit: "السماح لحساب باستخدام هذا المتصفح",
-                deviceRestrictionAdminOnly: "هذا الإجراء متاح لمالك المنصة فقط.",
-                deviceAccountStorageTitle: "تعذر حفظ قيد الحساب",
+                deviceAccountStorageTitle: "تعذر تحديث البيانات",
                 refreshAdminUsersBtn: "تحديث",
+                cloudSyncOn: "المزامنة السحابية مفعّلة",
+                cloudSyncOff: "المزامنة السحابية غير مفعّلة",
                 deviceAccountStorageMessage: "فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.",
-                deviceAccountMismatchTitle: "الحساب مرتبط بمتصفح آخر",
-                deviceAccountMismatchMessage: "لا يمكن تسجيل الدخول إلى حساب مختلف من هذا المتصفح.",
-                deviceBanBannerTitle: "نظام الحظر",
-                deviceBanBannerMessage: "لا يسمح بإنشاء أكثر من حساب على نفس المتصفح — الحساب مرتبط بمتصفح واحد",
                 landingBadgeSub: "AI INVESTMENT",
                 loginBtn: "تسجيل دخول",
                 registerBtn: "حساب جديد",
@@ -1772,23 +1704,11 @@
                 pageTitle: "VOLTEX-Q AI - Automated Trading & Investment Platform",
                 securityAlert: "This input is not accepted by the platform for user account security and safety.",
                 authLengthLimitAlert: "Maximum allowed length per field on login or registration is 30 characters.",
-                deviceAccountExistsTitle: "This Browser Is Already Registered",
-                deviceAccountExistsMessage: "Only one account can be created from this browser. Sign in to your existing account.",
-                deviceRestrictionAdminTitle: "Multiple-Account Restriction Requests",
-                deviceRestrictionAdminDesc: "Registered accounts blocked by this browser's restriction are listed here. Allowing an account moves the lock to it without deleting the account or changing its balance.",
-                deviceRestrictionEmpty: "There are no accounts waiting for this browser restriction review.",
-                deviceRestrictionBalanceLabel: "Balance preserved",
-                deviceRestrictionAllowBtn: "Allow on this browser",
-                deviceRestrictionReleased: "The account is now allowed on this browser. Its balance and data were not changed.",
-                deviceRestrictionReleaseAudit: "Allowed an account to use this browser",
-                deviceRestrictionAdminOnly: "This action is available to the platform owner only.",
-                deviceAccountStorageTitle: "Could Not Save Account Restriction",
+                deviceAccountStorageTitle: "Could Not Refresh Data",
                 refreshAdminUsersBtn: "Refresh",
+                cloudSyncOn: "Cloud sync enabled",
+                cloudSyncOff: "Cloud sync disabled",
                 deviceAccountStorageMessage: "Enable browser local storage and try again.",
-                deviceAccountMismatchTitle: "Account Is Bound to Another Browser",
-                deviceAccountMismatchMessage: "You cannot sign in to a different account from this browser.",
-                deviceBanBannerTitle: "Account Ban System",
-                deviceBanBannerMessage: "Only one account can be created in the same browser — the account is bound to this browser",
                 landingBadgeSub: "AI INVESTMENT",
                 loginBtn: "Sign In",
                 registerBtn: "Create Account",
@@ -2303,12 +2223,6 @@
                 var passwordGroup = document.getElementById('authPasswordGroup');
                 var resetPasswordGroup = document.getElementById('authResetPasswordGroup');
                 var forgotBtn = document.getElementById('authForgotPasswordBtn');
-                var deviceBanBanner = document.getElementById('authDeviceBanBanner');
-
-                if (deviceBanBanner) {
-                    deviceBanBanner.classList.toggle('hidden', window.__currentAuthMode !== 'register');
-                }
-
                 var pendingRef = '';
                 try {
                     pendingRef = (safeGetItem('voltex_pending_ref_id') || '').trim();
@@ -2483,10 +2397,13 @@
         })();
     </script>
 
+    <script src="config.js"></script>
+
     <!-- Core Application Runtime Module -->
     <script type="module">
-        const SUPABASE_URL = ""; // Cloud sync is disabled in this deployment; all data is stored locally.
-        const SUPABASE_PUBLISHABLE_KEY = "";
+        const SUPABASE_CONFIG = (window.VOLTEX_CONFIG && typeof window.VOLTEX_CONFIG === 'object') ? window.VOLTEX_CONFIG : {};
+        const SUPABASE_URL = String(SUPABASE_CONFIG.supabaseUrl || '').replace(/\/+$/, '');
+        const SUPABASE_PUBLISHABLE_KEY = String(SUPABASE_CONFIG.supabaseAnonKey || '');
 
         let supabaseClient = null;
         let supabaseListenersStarted = false;
@@ -2646,9 +2563,6 @@
 
         const OWNER_EMAIL = "ahmed748613@gmail.com";
         const ACTIVE_CAPITAL_THRESHOLD = 100.00;
-        const DEVICE_REGISTRATION_LOCK_KEY = 'voltex_device_registration_account';
-        const DEVICE_ACCOUNT_RESTRICTIONS_KEY = 'voltex_device_account_restrictions';
-        const LEGACY_DEVICE_REGISTRATION_LOCK = '__existing_account__';
 
         let currentActiveUser = null;
         let viewedClientUser = null;
@@ -2683,138 +2597,9 @@
             return String(email || '').trim().toLowerCase() === OWNER_EMAIL.toLowerCase();
         }
 
-        function readDeviceRegistrationLock() {
-            try {
-                const storage = window.localStorage;
-                if (!storage) return { available: false, value: null };
-                return { available: true, value: storage.getItem(DEVICE_REGISTRATION_LOCK_KEY) };
-            } catch (e) {
-                return { available: false, value: null };
-            }
-        }
-
-        function claimDeviceRegistrationLock(email) {
-            try {
-                const storage = window.localStorage;
-                if (!storage || storage.getItem(DEVICE_REGISTRATION_LOCK_KEY)) return false;
-                const lockValue = String(email || '').trim().toLowerCase();
-                if (!lockValue) return false;
-                storage.setItem(DEVICE_REGISTRATION_LOCK_KEY, lockValue);
-                return storage.getItem(DEVICE_REGISTRATION_LOCK_KEY) === lockValue;
-            } catch (e) {
-                return false;
-            }
-        }
-
-        function getDeviceAccountRestrictions() {
-            const restrictions = safeJsonParse(safeGetItem(DEVICE_ACCOUNT_RESTRICTIONS_KEY), []);
-            return Array.isArray(restrictions) ? restrictions : [];
-        }
-
-        function removeDeviceAccountRestriction(email) {
-            const normalizedEmail = String(email || '').trim().toLowerCase();
-            const remaining = getDeviceAccountRestrictions().filter(entry =>
-                entry && String(entry.email || '').toLowerCase() !== normalizedEmail
-            );
-            safeSetItem(DEVICE_ACCOUNT_RESTRICTIONS_KEY, JSON.stringify(remaining));
-        }
-
-        function recordDeviceAccountRestriction(email) {
-            const normalizedEmail = String(email || '').trim().toLowerCase();
-            if (!normalizedEmail) return;
-            const account = allPlatformUsers.find(user => user && String(user.email || '').toLowerCase() === normalizedEmail);
-            const restrictions = getDeviceAccountRestrictions().filter(entry =>
-                entry && String(entry.email || '').toLowerCase() !== normalizedEmail
-            );
-            restrictions.unshift({
-                email: normalizedEmail,
-                name: account ? (account.name || account.email) : '',
-                userId: account ? account.id : '',
-                attemptedAt: new Date().toISOString(),
-                lockedAccount: readDeviceRegistrationLock().value || ''
-            });
-            safeSetItem(DEVICE_ACCOUNT_RESTRICTIONS_KEY, JSON.stringify(restrictions.slice(0, 100)));
-        }
-
-        function canManageDeviceAccountRestrictions() {
+        function canManageLocalAdminSync() {
             return Boolean(isAdminModeOn && !isImpersonating && currentActiveUser && isOwnerAccount(currentActiveUser.email));
         }
-
-        window.renderDeviceAccountRestrictions = function() {
-            const list = document.getElementById('deviceAccountRestrictionsList');
-            if (!list) return;
-            const restrictions = getDeviceAccountRestrictions();
-            if (restrictions.length === 0) {
-                list.innerHTML = `<p class="p-3 rounded-xl bg-[#0c0c0c] text-center text-[11px] text-gray-500">${window.t('deviceRestrictionEmpty')}</p>`;
-                return;
-            }
-            list.replaceChildren();
-            restrictions.forEach(restriction => {
-                if (!restriction || !restriction.email) return;
-                const user = allPlatformUsers.find(item => item && String(item.email || '').toLowerCase() === String(restriction.email).toLowerCase());
-                const row = document.createElement('div');
-                row.className = 'flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#0c0c0c] border border-[#1f1f1f]';
-                const info = document.createElement('div');
-                info.className = 'space-y-1';
-                const name = document.createElement('div');
-                name.className = 'font-bold text-white';
-                name.textContent = user ? (user.name || user.email) : restriction.name;
-                const email = document.createElement('div');
-                email.className = 'amount-font text-[10px] text-gray-400';
-                email.dir = 'ltr';
-                email.textContent = restriction.email;
-                const capital = document.createElement('div');
-                capital.className = 'amount-font text-[10px] text-emerald-400';
-                capital.textContent = `${window.t('deviceRestrictionBalanceLabel')}: ${(parseFloat(user && user.capital) || 0).toFixed(2)} $`;
-                info.append(name, email, capital);
-                const allowButton = document.createElement('button');
-                allowButton.type = 'button';
-                allowButton.className = 'px-3 py-2 rounded-xl bg-emerald-600/20 text-emerald-300 text-[11px] font-bold cursor-pointer';
-                allowButton.textContent = window.t('deviceRestrictionAllowBtn');
-                allowButton.addEventListener('click', () => window.allowDeviceAccountOnThisBrowser(restriction.email));
-                row.append(info, allowButton);
-                list.appendChild(row);
-            });
-        };
-
-        window.allowDeviceAccountOnThisBrowser = function(email) {
-            if (!canManageDeviceAccountRestrictions()) {
-                window.showSystemAlert(window.t('adminPanelTitle'), window.t('deviceRestrictionAdminOnly'), false);
-                return;
-            }
-            const normalizedEmail = String(email || '').trim().toLowerCase();
-            const restriction = getDeviceAccountRestrictions().find(entry =>
-                entry && String(entry.email || '').toLowerCase() === normalizedEmail
-            );
-            if (!restriction || !normalizedEmail) return;
-
-            const user = allPlatformUsers.find(item => item && String(item.email || '').toLowerCase() === normalizedEmail);
-            if (!user || isOwnerAccount(user.email)) return;
-            try {
-                const storage = window.localStorage;
-                if (!storage) throw new Error('Browser storage is unavailable');
-                storage.setItem(DEVICE_REGISTRATION_LOCK_KEY, normalizedEmail);
-                if (storage.getItem(DEVICE_REGISTRATION_LOCK_KEY) !== normalizedEmail) throw new Error('Could not update browser account restriction');
-            } catch (error) {
-                window.showSystemAlert(window.t('deviceAccountStorageTitle'), window.t('deviceAccountStorageMessage'), false);
-                return;
-            }
-
-            removeDeviceAccountRestriction(normalizedEmail);
-            recordAdminAction(
-                'device_account_restriction_release',
-                window.t('deviceRestrictionReleaseAudit'),
-                user || null,
-                null,
-                `${normalizedEmail} · ${restriction.lockedAccount || ''}`
-            );
-            window.renderDeviceAccountRestrictions();
-            window.showSystemAlert(
-                window.t('deviceRestrictionAdminTitle'),
-                window.t('deviceRestrictionReleased'),
-                true
-            );
-        };
 
         function enforceAdminZeroCapital(user) {
             if (!user) return;
@@ -3266,23 +3051,6 @@
                         );
                         return;
                     }
-                    const deviceLock = readDeviceRegistrationLock();
-                    if (!deviceLock.available) {
-                        window.showSystemAlert(window.t('deviceAccountStorageTitle'), window.t('deviceAccountStorageMessage'), false);
-                        return;
-                    }
-                    if (deviceLock.value) {
-                        window.showSystemAlert(window.t('deviceAccountExistsTitle'), window.t('deviceAccountExistsMessage'), false);
-                        return;
-                    }
-                    if (allPlatformUsers.some(u => u && u.email && !isOwnerAccount(u.email))) {
-                        if (!claimDeviceRegistrationLock(LEGACY_DEVICE_REGISTRATION_LOCK)) {
-                            window.showSystemAlert(window.t('deviceAccountStorageTitle'), window.t('deviceAccountStorageMessage'), false);
-                            return;
-                        }
-                        window.showSystemAlert(window.t('deviceAccountExistsTitle'), window.t('deviceAccountExistsMessage'), false);
-                        return;
-                    }
                     if (allPlatformUsers.some(u => u && u.email && u.email.toLowerCase() === email)) {
                         window.showSystemAlert(
                             window.getPlatformLang() === 'en' ? "Account Exists" : "الحساب مسجل مسبقاً",
@@ -3321,10 +3089,6 @@
                         tradeBatchesLedger: [],
                         logs: []
                     };
-                    if (!claimDeviceRegistrationLock(email)) {
-                        window.showSystemAlert(window.t('deviceAccountExistsTitle'), window.t('deviceAccountExistsMessage'), false);
-                        return;
-                    }
                     enforceAdminZeroCapital(newUser);
                     allPlatformUsers.push(newUser);
                     if (linkedReferrerId) {
@@ -3350,14 +3114,6 @@
                     }
                     if (user.banned) {
                         window.showSystemAlert(window.t('accountBannedTitle'), window.t('accountBannedMsg'), false);
-                        return;
-                    }
-                    const deviceLock = readDeviceRegistrationLock();
-                    if (deviceLock.available && deviceLock.value &&
-                        deviceLock.value !== LEGACY_DEVICE_REGISTRATION_LOCK &&
-                        deviceLock.value !== email && !isOwnerAccount(email)) {
-                        recordDeviceAccountRestriction(email);
-                        window.showSystemAlert(window.t('deviceAccountMismatchTitle'), window.t('deviceAccountMismatchMessage'), false);
                         return;
                     }
                     enforceAdminZeroCapital(user);
@@ -4252,16 +4008,12 @@
 
         window.addEventListener('storage', function(event) {
             if (event.key === 'voltex_local_users_cache') {
-                if (!canManageDeviceAccountRestrictions() || !event.newValue) return;
+                if (!canManageLocalAdminSync() || !event.newValue) return;
                 const cachedUsers = safeJsonParse(event.newValue, null);
                 if (!Array.isArray(cachedUsers)) return;
                 allPlatformUsers = cachedUsers;
                 syncReferralMetricsForAllUsers();
                 refreshActiveViewsAfterSync();
-                return;
-            }
-            if (event.key === DEVICE_ACCOUNT_RESTRICTIONS_KEY) {
-                if (canManageDeviceAccountRestrictions()) window.renderDeviceAccountRestrictions();
                 return;
             }
             if (![GROUP_CHAT_STORAGE_KEY, GROUP_CHAT_BANS_STORAGE_KEY, GROUP_CHAT_CLOSED_STORAGE_KEY].includes(event.key)) return;
@@ -5122,7 +4874,14 @@
             setElementText('statProfitsLow', `${profitsLow.toFixed(4)} $`);
             setElementText('statWithdrawnTotal', `${withdrawnTotal.toFixed(4)} $`);
             setElementText('statFloatingProfit', `${floatingProfit.toFixed(4)} $`);
-            window.renderDeviceAccountRestrictions();
+            const cloudStatusEl = document.getElementById('cloudSyncStatus');
+            if (cloudStatusEl) {
+                const cloudOn = Boolean(SUPABASE_URL);
+                cloudStatusEl.textContent = window.t(cloudOn ? 'cloudSyncOn' : 'cloudSyncOff');
+                cloudStatusEl.className = 'inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border ' + (cloudOn
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-red-500/15 text-red-300 border-red-500/30');
+            }
         }
 
         function renderAdminTable(filteredUsers = allPlatformUsers) {
@@ -5186,8 +4945,12 @@
             renderAdminTable(combined);
         };
 
-        window.refreshAdminUsersFromLocal = function() {
-            if (!canManageDeviceAccountRestrictions()) return;
+        window.refreshAdminUsersFromLocal = async function() {
+            if (!canManageLocalAdminSync()) return;
+            if (SUPABASE_URL) {
+                await loadAllDataFromSupabase();
+                return;
+            }
             const cached = safeGetItem('voltex_local_users_cache');
             const parsedUsers = safeJsonParse(cached, null);
             if (!Array.isArray(parsedUsers)) {
@@ -5284,7 +5047,6 @@
             if (!pendingDeleteUserId) return;
             const deletedUser = allPlatformUsers.find(u => u.id === pendingDeleteUserId);
             allPlatformUsers = allPlatformUsers.filter(u => u.id !== pendingDeleteUserId);
-            if (deletedUser) removeDeviceAccountRestriction(deletedUser.email);
             allPlatformReferrals = allPlatformReferrals.filter(r => r.referredUserId !== pendingDeleteUserId && r.id !== pendingDeleteUserId);
             safeSetItem('voltex_referrals_cache', JSON.stringify(allPlatformReferrals));
             syncReferralMetricsForAllUsers();

@@ -26,7 +26,11 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/index.html
+          printf 'window.VOLTEX_CONFIG = { supabaseUrl: "%s", supabaseAnonKey: "%s" };\n' "${SUPABASE_URL:-}" "${SUPABASE_ANON_KEY:-}" > _site/config.js
           touch _site/.nojekyll
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
         with:
           enablement: true
