@@ -871,7 +871,10 @@
 
         <div class="bg-[#070707] border border-[#1a1a1a] rounded-3xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-                <h3 data-i18n="adminClientsListHeading" class="text-sm font-black text-white">قائمة عملاء المنصة</h3>
+                <div class="space-y-1">
+                    <h3 data-i18n="adminClientsListHeading" class="text-sm font-black text-white">قائمة عملاء المنصة</h3>
+                    <span id="cloudSyncStatus" class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border"></span>
+                </div>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <input type="text" id="adminSearchInput" oninput="filterAdminTable()" data-i18n-placeholder="adminSearchPlaceholder" placeholder="ابحث بالإيميل أو الاسم..." class="w-full sm:w-64 bg-[#0a0a0a] border border-[#222] rounded-xl px-3 py-2 text-xs text-white outline-none">
                     <button type="button" onclick="refreshAdminUsersFromLocal()" data-i18n="refreshAdminUsersBtn" class="shrink-0 px-3 py-2 rounded-xl bg-[#141414] hover:bg-[#1c1c1c] text-gray-200 text-[11px] font-bold cursor-pointer">تحديث</button>
@@ -1370,6 +1373,8 @@
                 authLengthLimitAlert: "الحد الأقصى المسموح لكل خانة في التسجيل أو تسجيل الدخول هو 30 حرفاً فقط.",
                 deviceAccountStorageTitle: "تعذر تحديث البيانات",
                 refreshAdminUsersBtn: "تحديث",
+                cloudSyncOn: "المزامنة السحابية مفعّلة",
+                cloudSyncOff: "المزامنة السحابية غير مفعّلة",
                 deviceAccountStorageMessage: "فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.",
                 landingBadgeSub: "AI INVESTMENT",
                 loginBtn: "تسجيل دخول",
@@ -1701,6 +1706,8 @@
                 authLengthLimitAlert: "Maximum allowed length per field on login or registration is 30 characters.",
                 deviceAccountStorageTitle: "Could Not Refresh Data",
                 refreshAdminUsersBtn: "Refresh",
+                cloudSyncOn: "Cloud sync enabled",
+                cloudSyncOff: "Cloud sync disabled",
                 deviceAccountStorageMessage: "Enable browser local storage and try again.",
                 landingBadgeSub: "AI INVESTMENT",
                 loginBtn: "Sign In",
@@ -2390,10 +2397,13 @@
         })();
     </script>
 
+    <script src="config.js"></script>
+
     <!-- Core Application Runtime Module -->
     <script type="module">
-        const SUPABASE_URL = ""; // Cloud sync is disabled in this deployment; all data is stored locally.
-        const SUPABASE_PUBLISHABLE_KEY = "";
+        const SUPABASE_CONFIG = (window.VOLTEX_CONFIG && typeof window.VOLTEX_CONFIG === 'object') ? window.VOLTEX_CONFIG : {};
+        const SUPABASE_URL = String(SUPABASE_CONFIG.supabaseUrl || '').replace(/\/+$/, '');
+        const SUPABASE_PUBLISHABLE_KEY = String(SUPABASE_CONFIG.supabaseAnonKey || '');
 
         let supabaseClient = null;
         let supabaseListenersStarted = false;
@@ -4864,6 +4874,14 @@
             setElementText('statProfitsLow', `${profitsLow.toFixed(4)} $`);
             setElementText('statWithdrawnTotal', `${withdrawnTotal.toFixed(4)} $`);
             setElementText('statFloatingProfit', `${floatingProfit.toFixed(4)} $`);
+            const cloudStatusEl = document.getElementById('cloudSyncStatus');
+            if (cloudStatusEl) {
+                const cloudOn = Boolean(SUPABASE_URL);
+                cloudStatusEl.textContent = window.t(cloudOn ? 'cloudSyncOn' : 'cloudSyncOff');
+                cloudStatusEl.className = 'inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border ' + (cloudOn
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-red-500/15 text-red-300 border-red-500/30');
+            }
         }
 
         function renderAdminTable(filteredUsers = allPlatformUsers) {
@@ -4927,8 +4945,12 @@
             renderAdminTable(combined);
         };
 
-        window.refreshAdminUsersFromLocal = function() {
+        window.refreshAdminUsersFromLocal = async function() {
             if (!canManageLocalAdminSync()) return;
+            if (SUPABASE_URL) {
+                await loadAllDataFromSupabase();
+                return;
+            }
             const cached = safeGetItem('voltex_local_users_cache');
             const parsedUsers = safeJsonParse(cached, null);
             if (!Array.isArray(parsedUsers)) {
