@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VOLTEX-Q AI - منصة الاستثمار والذكاء الاصطناعي</title>
+    <script src="supabase-config.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2485,8 +2486,10 @@
 
     <!-- Core Application Runtime Module -->
     <script type="module">
-        const SUPABASE_URL = ""; // Cloud sync is disabled in this deployment; all data is stored locally.
-        const SUPABASE_PUBLISHABLE_KEY = "";
+        const SUPABASE_SETTINGS = window.VOLTEX_SUPABASE_CONFIG || {};
+        // Cloud sync stays off while supabase-config.js has no URL; data is then local-only.
+        const SUPABASE_URL = String(SUPABASE_SETTINGS.url || "").trim().replace(/\/+$/, "");
+        const SUPABASE_PUBLISHABLE_KEY = String(SUPABASE_SETTINGS.publishableKey || "").trim();
 
         let supabaseClient = null;
         let supabaseListenersStarted = false;
@@ -2647,6 +2650,7 @@
         const OWNER_EMAIL = "ahmed748613@gmail.com";
         const ACTIVE_CAPITAL_THRESHOLD = 100.00;
         const DEVICE_REGISTRATION_LOCK_KEY = 'voltex_device_registration_account';
+        const LOCAL_DEVICE_ACCOUNTS_KEY = 'voltex_device_created_emails';
         const DEVICE_ACCOUNT_RESTRICTIONS_KEY = 'voltex_device_account_restrictions';
         const LEGACY_DEVICE_REGISTRATION_LOCK = '__existing_account__';
 
@@ -2655,6 +2659,7 @@
         let isImpersonating = false;
         let isAdminModeOn = false;
         let allPlatformUsers = [];
+        let localDeviceAccountEmails = new Set();
         let allPlatformReferrals = [];
         let pendingDeleteUserId = null;
         let isInitialSessionRestored = false;
@@ -2691,6 +2696,16 @@
             } catch (e) {
                 return { available: false, value: null };
             }
+        }
+
+        function readLocalDeviceAccountEmails() {
+            const stored = safeJsonParse(safeGetItem(LOCAL_DEVICE_ACCOUNTS_KEY), []);
+            if (!Array.isArray(stored)) return new Set();
+            return new Set(stored.map(e => String(e || '').trim().toLowerCase()).filter(Boolean));
+        }
+
+        function persistLocalDeviceAccountEmails() {
+            safeSetItem(LOCAL_DEVICE_ACCOUNTS_KEY, JSON.stringify(Array.from(localDeviceAccountEmails)));
         }
 
         function claimDeviceRegistrationLock(email) {
@@ -3275,7 +3290,9 @@
                         window.showSystemAlert(window.t('deviceAccountExistsTitle'), window.t('deviceAccountExistsMessage'), false);
                         return;
                     }
-                    if (allPlatformUsers.some(u => u && u.email && !isOwnerAccount(u.email))) {
+                    // One account per browser applies only to accounts created on this device, not to accounts merged from Supabase.
+                    if (localDeviceAccountEmails.size > 0 ||
+                        (!SUPABASE_URL && allPlatformUsers.some(u => u && u.email && !isOwnerAccount(u.email)))) {
                         if (!claimDeviceRegistrationLock(LEGACY_DEVICE_REGISTRATION_LOCK)) {
                             window.showSystemAlert(window.t('deviceAccountStorageTitle'), window.t('deviceAccountStorageMessage'), false);
                             return;
@@ -3327,6 +3344,8 @@
                     }
                     enforceAdminZeroCapital(newUser);
                     allPlatformUsers.push(newUser);
+                    localDeviceAccountEmails.add(email.toLowerCase());
+                    persistLocalDeviceAccountEmails();
                     if (linkedReferrerId) {
                         syncReferralRecordInDatabase(newUser);
                     }
@@ -6270,6 +6289,7 @@
         function bootFromLocalCacheImmediately() {
             if (isInitialSessionRestored) return;
             isInitialSessionRestored = true;
+            localDeviceAccountEmails = readLocalDeviceAccountEmails();
 
             try {
                 const cachedRefs = safeGetItem('voltex_referrals_cache');
