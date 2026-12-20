@@ -15,9 +15,12 @@ docker compose --project-name app --project-directory "$BASE44_PROJECT_ROOT" -f 
 إنشاء فاتورة الإيداع يحتاج المفتاح السري، لذلك يتم داخل `server/server.js` ولا يصل إلى المتصفح:
 
 - عندما تُخدَم الصفحة من نفس الخادم الذي يشغّل الخدمة، تستدعي الصفحة `/api/coinpayments/invoice` على نفس النطاق (المعاينة تفعل ذلك).
-- على استضافة ثابتة مثل GitHub Pages لا توجد خدمة `/api`، فشغّل `server/server.js` على أي استضافة Node تحتوي المتغيرين `COINPAYMENTS_CLIENT_ID` و`COINPAYMENTS_SECRET_KEY`، ثم ضع عنوانها في أعلى `index.html`:
-  `window.VOLTEX_API_BASE = 'https://your-api-host';`
-  الخدمة تسمح بطلبات CORS من أي نطاق، وتحقّق من صحة المبلغ قبل إنشاء الفاتورة.
+- على استضافة ثابتة مثل GitHub Pages لا توجد خدمة `/api`، لذلك تُستضاف الخدمة على Render عبر الملف `render.yaml`:
+  1. من لوحة Render: New ← Blueprint ← اختر هذا المستودع.
+  2. أدخل قيم `COINPAYMENTS_CLIENT_ID` و`COINPAYMENTS_SECRET_KEY` و`SUPABASE_URL` و`SUPABASE_ANON_KEY` عند أول نشر (تُحفظ مشفّرة عند Render ولا تُكتب في المستودع).
+  3. عنوان الخدمة الافتراضي `https://voltex-payments.onrender.com`، وهو مضبوط في `STATIC_HOST_API_BASE` داخل `index.html` ويُستخدم تلقائياً عندما يكون النطاق `github.io`. إن أعطاك Render عنواناً مختلفاً، عدّل هذا الثابت أو اضبط `window.VOLTEX_API_BASE` قبله.
+
+  الخدمة تسمح بطلبات CORS من أي نطاق، وتحقّق من صحة المبلغ قبل إنشاء الفاتورة. خطة Render المجانية تُنيم الخدمة عند عدم الاستخدام، لذا قد يستغرق أول طلب نحو 30 ثانية.
 
 ## البيانات
 

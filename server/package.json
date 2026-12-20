@@ -1,0 +1,13 @@
+{
+  "name": "voltex-payments",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CoinPayments invoice service for the static VOLTEX-Q page",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

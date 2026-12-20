@@ -2553,9 +2553,16 @@
         // it). A static-only host such as GitHub Pages has no /api, so it can point at a
         // hosted copy of server/server.js by setting
         // `window.VOLTEX_API_BASE = 'https://your-api-host'` before this module runs.
+        // Hosted copy of server/server.js, created from render.yaml. A static host such
+        // as GitHub Pages has no /api service of its own, so it calls this one instead.
+        const STATIC_HOST_API_BASE = 'https://voltex-payments.onrender.com';
         function getApiBase() {
-            try { return String(window.VOLTEX_API_BASE || '').trim().replace(/\/+$/, ''); }
-            catch (e) { return ''; }
+            try {
+                const override = String(window.VOLTEX_API_BASE || '').trim().replace(/\/+$/, '');
+                if (override) return override;
+                if (/(^|\.)github\.io$/.test(location.hostname)) return STATIC_HOST_API_BASE;
+                return '';
+            } catch (e) { return ''; }
         }
         function apiUrl(path) { return getApiBase() + path; }
         const supabaseConfigReady = (async () => {
