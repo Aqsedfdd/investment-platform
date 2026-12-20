@@ -1000,6 +1000,11 @@
                     <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
                 </button>
 
+                <button type="button" onclick="toggleSidebar(false); openPaymentGatewayModal();" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition cursor-pointer">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-credit-card text-sky-400"></i> <span data-i18n="menuPaymentGateway">بوابة الدفع</span></span>
+                    <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
+                </button>
+
                 <a href="#" data-tg-request="deposit" target="_blank" rel="noopener noreferrer" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition">
                     <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-dollar-to-slot text-emerald-400"></i> <span>طلب إيداع رصيد</span></span>
                     <i class="fa-brands fa-telegram text-xs text-sky-400"></i>
@@ -1128,6 +1133,24 @@
             </select>
             <input type="text" id="withdrawCapitalAddress" dir="ltr" data-i18n-placeholder="walletAddressPlaceholder" placeholder="عنوان محفظة USDT" class="amount-font w-full bg-[#0a0a0a] border border-[#242424] rounded-xl px-3 py-2 text-emerald-400 outline-none">
             <button type="button" onclick="confirmWithdrawCapital()" data-i18n="submitCapitalWithdrawBtn" class="w-full py-3 bg-red-600 text-white font-black rounded-xl shadow hover:bg-red-700 transition cursor-pointer">إتمام طلب سحب رأس المال</button>
+        </div>
+    </div>
+
+    <div id="paymentGatewayModal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeModal('paymentGatewayModal')">
+        <div data-i18n-align-card="true" class="bg-[#070707] border border-[#222] w-full max-w-sm rounded-3xl p-5 space-y-4 text-xs">
+            <div class="flex justify-between items-center"><h3 data-i18n="paymentGatewayTitle" class="text-sm font-black text-white">بوابة الدفع</h3><button type="button" onclick="closeModal('paymentGatewayModal')" class="text-gray-400 cursor-pointer"><i class="fa-solid fa-xmark"></i></button></div>
+            <p data-i18n="paymentGatewayDesc" class="text-gray-400 text-[11px] leading-relaxed">اختر وسيلة الدفع وأكمل العملية، ثم أرسل إثبات الدفع للإدارة لإضافة الرصيد إلى حسابك.</p>
+            <div class="p-3 rounded-2xl bg-[#0c0c0c] border border-[#1f1f1f] space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-[#0052ff]/15 text-[#0052ff] flex items-center justify-center"><i class="fa-brands fa-bitcoin"></i></span>
+                    <div class="flex-1">
+                        <span class="block text-white font-black">Coinbase</span>
+                        <span class="block text-gray-500 text-[10px]" data-i18n="coinbaseSubtitle">دفع بالعملات الرقمية</span>
+                    </div>
+                </div>
+                <button type="button" onclick="startCoinbaseCheckout()" data-i18n="coinbasePayBtn" class="w-full py-3 bg-[#0052ff] text-white font-black rounded-xl hover:bg-[#0043d1] transition cursor-pointer">الدفع عبر Coinbase</button>
+                <button type="button" onclick="openTelegramRequest('deposit')" data-i18n="coinbaseProofBtn" class="w-full py-2.5 bg-[#121212] text-gray-300 border border-[#242424] font-black rounded-xl hover:bg-[#1c1c1c] transition cursor-pointer">إرسال إثبات الدفع</button>
+            </div>
         </div>
     </div>
 
@@ -1439,6 +1462,13 @@
                 deviceRestrictionAdminOnly: "هذا الإجراء متاح لمالك المنصة فقط.",
                 deviceAccountStorageTitle: "تعذر حفظ قيد الحساب",
                 refreshAdminUsersBtn: "تحديث",
+                menuPaymentGateway: "بوابة الدفع",
+                paymentGatewayTitle: "بوابة الدفع",
+                paymentGatewayDesc: "اختر وسيلة الدفع وأكمل العملية، ثم أرسل إثبات الدفع للإدارة لإضافة الرصيد إلى حسابك.",
+                coinbaseSubtitle: "دفع بالعملات الرقمية",
+                coinbasePayBtn: "الدفع عبر Coinbase",
+                coinbaseProofBtn: "إرسال إثبات الدفع",
+                coinbaseNotConfigured: "رابط الدفع عبر Coinbase غير مُعد بعد. تواصل مع الإدارة.",
                 deviceAccountStorageMessage: "فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.",
                 deviceAccountMismatchTitle: "الحساب مرتبط بمتصفح آخر",
                 deviceAccountMismatchMessage: "لا يمكن تسجيل الدخول إلى حساب مختلف من هذا المتصفح.",
@@ -1784,6 +1814,13 @@
                 deviceRestrictionAdminOnly: "This action is available to the platform owner only.",
                 deviceAccountStorageTitle: "Could Not Save Account Restriction",
                 refreshAdminUsersBtn: "Refresh",
+                menuPaymentGateway: "Payment Gateway",
+                paymentGatewayTitle: "Payment Gateway",
+                paymentGatewayDesc: "Choose a payment method and complete the payment, then send the proof to the admin to credit your balance.",
+                coinbaseSubtitle: "Pay with cryptocurrency",
+                coinbasePayBtn: "Pay with Coinbase",
+                coinbaseProofBtn: "Send payment proof",
+                coinbaseNotConfigured: "The Coinbase payment link is not set up yet. Please contact the admin.",
                 deviceAccountStorageMessage: "Enable browser local storage and try again.",
                 deviceAccountMismatchTitle: "Account Is Bound to Another Browser",
                 deviceAccountMismatchMessage: "You cannot sign in to a different account from this browser.",
@@ -2645,6 +2682,8 @@
         }
 
         const OWNER_EMAIL = "ahmed748613@gmail.com";
+        // Public Coinbase payment link created in the Coinbase dashboard. No API key is used here.
+        const COINBASE_CHECKOUT_URL = "";
         const ACTIVE_CAPITAL_THRESHOLD = 100.00;
         const DEVICE_REGISTRATION_LOCK_KEY = 'voltex_device_registration_account';
         const DEVICE_ACCOUNT_RESTRICTIONS_KEY = 'voltex_device_account_restrictions';
@@ -4829,6 +4868,19 @@
         window.openWithdrawModal = function() {
             const mEl = document.getElementById('withdrawModal');
             if (mEl) mEl.classList.remove('hidden');
+        };
+
+        window.openPaymentGatewayModal = function() {
+            const mEl = document.getElementById('paymentGatewayModal');
+            if (mEl) mEl.classList.remove('hidden');
+        };
+
+        window.startCoinbaseCheckout = function() {
+            if (!COINBASE_CHECKOUT_URL) {
+                window.showSystemAlert(window.t('paymentGatewayTitle'), window.t('coinbaseNotConfigured'), false);
+                return;
+            }
+            window.open(COINBASE_CHECKOUT_URL, '_blank', 'noopener,noreferrer');
         };
 
         window.confirmWithdraw = function() {
