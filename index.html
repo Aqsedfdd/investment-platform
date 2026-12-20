@@ -1465,7 +1465,9 @@
                 deviceAccountStorageTitle: "تعذر حفظ قيد الحساب",
                 refreshAdminUsersBtn: "تحديث",
                 adminRefreshLoading: "جارٍ جلب بيانات العملاء من السحابة...",
-                adminRefreshDone: "تم تحديث {count} حساب من السحابة",
+                adminRefreshDone: "تم تحديث {count} حساب من السحابة ومزامنة {uploaded} حساب من هذا المتصفح",
+                adminRefreshUploadError: "تم جلب البيانات لكن تعذر رفع الحسابات المحلية إلى السحابة. تحقق من الاتصال وأعد المحاولة.",
+                adminRefreshOwnerOnly: "التحديث متاح لمالك المنصة فقط.",
                 adminRefreshError: "تعذر جلب البيانات من السحابة. تحقق من الاتصال وأعد المحاولة.",
                 adminRefreshNoCloud: "المزامنة السحابية غير مُعدّة على هذا النشر.",
                 menuPaymentGateway: "بوابة الدفع",
@@ -1832,7 +1834,9 @@
                 deviceAccountStorageTitle: "Could Not Save Account Restriction",
                 refreshAdminUsersBtn: "Refresh",
                 adminRefreshLoading: "Fetching customer data from the cloud...",
-                adminRefreshDone: "Updated {count} accounts from the cloud",
+                adminRefreshDone: "Updated {count} accounts from the cloud and synced {uploaded} from this browser",
+                adminRefreshUploadError: "Cloud data loaded, but uploading local accounts failed. Check your connection and try again.",
+                adminRefreshOwnerOnly: "Refresh is available to the platform owner only.",
                 adminRefreshError: "Could not load data from the cloud. Check your connection and try again.",
                 adminRefreshNoCloud: "Cloud sync is not set up in this deployment.",
                 menuPaymentGateway: "Payment Gateway",
@@ -2592,19 +2596,29 @@
         }
 
         async function supabaseUpsertRows(table, rows, onConflictCol = null) {
-            if (!rows || rows.length === 0) return;
+            if (!rows || rows.length === 0) return true;
             await supabaseConfigReady;
-            if (!SUPABASE_URL) return;
+            if (!SUPABASE_URL) return false;
             try {
                 const url = onConflictCol
                     ? `${SUPABASE_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflictCol)}`
                     : `${SUPABASE_URL}/rest/v1/${table}`;
-                await fetch(url, {
+                const res = await fetch(url, {
                     method: "POST",
                     headers: getSupabaseHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
                     body: JSON.stringify(rows)
-                }).catch(() => {});
-            } catch (e) {}
+                });
+                if (!res.ok) {
+                    // A rejected write used to look identical to a successful one, which is how
+                    // accounts stayed missing from the cloud with no visible error.
+                    console.error("supabase upsert failed", table, res.status, String(await res.text()).slice(0, 300));
+                    return false;
+                }
+                return true;
+            } catch (e) {
+                console.error("supabase upsert error", table, e && e.message);
+                return false;
+            }
         }
 
         async function supabaseDeleteRow(table, column, value) {
@@ -2661,8 +2675,8 @@
             supabaseUpsertRows('voltex_users', [row], 'id');
         }
 
-        function syncAllUsersToSupabase(usersList) {
-            if (!Array.isArray(usersList) || usersList.length === 0) return;
+        async function syncAllUsersToSupabase(usersList) {
+            if (!Array.isArray(usersList) || usersList.length === 0) return { ok: true, count: 0 };
             const rows = usersList
                 .filter(u => u && u.id && u.email)
                 .map(u => ({
@@ -2679,9 +2693,9 @@
                     payload: adminSafeUserSnapshot(u),
                     updated_at: new Date().toISOString()
                 }));
-            if (rows.length > 0) {
-                supabaseUpsertRows('voltex_users', rows, 'id');
-            }
+            if (rows.length === 0) return { ok: true, count: 0 };
+            const ok = await supabaseUpsertRows('voltex_users', rows, 'id');
+            return { ok, count: rows.length };
         }
 
         function syncReferralToSupabase(record) {
@@ -5209,13 +5223,16 @@
         // Pulls every account from the shared cloud store, so accounts created on
         // other devices or in other countries show up in the admin list.
         window.refreshAdminUsersFromCloud = async function() {
-            if (!isOwnerAdminSession()) return;
             const statusEl = document.getElementById('adminRefreshStatus');
             const setStatus = (msg, cls) => {
                 if (!statusEl) return;
                 statusEl.textContent = msg || '';
                 statusEl.className = 'text-[10px] font-bold ' + (cls || 'text-gray-500');
             };
+            if (!isOwnerAdminSession()) {
+                setStatus(window.t('adminRefreshOwnerOnly'), 'text-amber-400');
+                return;
+            }
             setStatus(window.t('adminRefreshLoading'), 'text-sky-400');
             await supabaseConfigReady;
             if (!SUPABASE_URL) {
@@ -5229,11 +5246,17 @@
             }
             const cloudUsers = rows.map(mapCloudUserRow).filter(Boolean);
             mergeCloudUsersWithLocal(cloudUsers);
-            syncAllUsersToSupabase(allPlatformUsers);
+            // Full sync: push every account this browser holds, and wait for the write so the
+            // status reports what actually reached the cloud instead of assuming success.
+            const upload = await syncAllUsersToSupabase(allPlatformUsers);
             syncReferralMetricsForAllUsers();
             saveUsersToLocal();
             refreshActiveViewsAfterSync();
-            setStatus(window.t('adminRefreshDone', { count: cloudUsers.length }), 'text-emerald-400');
+            if (upload.ok) {
+                setStatus(window.t('adminRefreshDone', { count: cloudUsers.length, uploaded: upload.count }), 'text-emerald-400');
+            } else {
+                setStatus(window.t('adminRefreshUploadError'), 'text-red-400');
+            }
         };
 
         window.openAdminUsersModal = function() {
