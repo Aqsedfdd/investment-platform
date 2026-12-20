@@ -5229,6 +5229,7 @@
             }
             const cloudUsers = rows.map(mapCloudUserRow).filter(Boolean);
             mergeCloudUsersWithLocal(cloudUsers);
+            syncAllUsersToSupabase(allPlatformUsers);
             syncReferralMetricsForAllUsers();
             saveUsersToLocal();
             refreshActiveViewsAfterSync();
@@ -6172,6 +6173,9 @@
                     const parsedUsers = usersRows.map(mapCloudUserRow).filter(Boolean);
                     if (parsedUsers.length > 0) {
                         mergeCloudUsersWithLocal(parsedUsers);
+                        // Accounts created while the shared store was unreachable live only in this
+                        // browser; push them up so the admin panel shows them on every device.
+                        syncAllUsersToSupabase(allPlatformUsers);
                     }
                 } else if (allPlatformUsers.length > 0) {
                     syncAllUsersToSupabase(allPlatformUsers);
