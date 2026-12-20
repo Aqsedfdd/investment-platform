@@ -1000,6 +1000,11 @@
                     <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
                 </button>
 
+                <button type="button" onclick="toggleSidebar(false); openPaymentGatewayModal();" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition cursor-pointer">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-credit-card text-sky-400"></i> <span data-i18n="menuPaymentGateway">بوابة الدفع</span></span>
+                    <i data-i18n-chevron="true" class="fa-solid fa-chevron-left text-[10px] text-gray-500"></i>
+                </button>
+
                 <a href="#" data-tg-request="deposit" target="_blank" rel="noopener noreferrer" class="w-full p-3 bg-[#0a0a0a] hover:bg-[#121212] border border-[#1a1a1a] rounded-2xl flex items-center justify-between text-gray-300 font-bold transition">
                     <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-dollar-to-slot text-emerald-400"></i> <span>طلب إيداع رصيد</span></span>
                     <i class="fa-brands fa-telegram text-xs text-sky-400"></i>
@@ -1128,6 +1133,28 @@
             </select>
             <input type="text" id="withdrawCapitalAddress" dir="ltr" data-i18n-placeholder="walletAddressPlaceholder" placeholder="عنوان محفظة USDT" class="amount-font w-full bg-[#0a0a0a] border border-[#242424] rounded-xl px-3 py-2 text-emerald-400 outline-none">
             <button type="button" onclick="confirmWithdrawCapital()" data-i18n="submitCapitalWithdrawBtn" class="w-full py-3 bg-red-600 text-white font-black rounded-xl shadow hover:bg-red-700 transition cursor-pointer">إتمام طلب سحب رأس المال</button>
+        </div>
+    </div>
+
+    <div id="paymentGatewayModal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeModal('paymentGatewayModal')">
+        <div data-i18n-align-card="true" class="bg-[#070707] border border-[#222] w-full max-w-sm rounded-3xl p-5 space-y-4 text-xs">
+            <div class="flex justify-between items-center"><h3 data-i18n="paymentGatewayTitle" class="text-sm font-black text-white">بوابة الدفع</h3><button type="button" onclick="closeModal('paymentGatewayModal')" class="text-gray-400 cursor-pointer"><i class="fa-solid fa-xmark"></i></button></div>
+            <p data-i18n="paymentGatewayDesc" class="text-gray-400 text-[11px] leading-relaxed">اختر وسيلة الدفع وأكمل العملية، ثم أرسل إثبات الدفع للإدارة لإضافة الرصيد إلى حسابك.</p>
+            <div class="p-3 rounded-2xl bg-[#0c0c0c] border border-[#1f1f1f] space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-[#f7931a]/15 text-[#f7931a] flex items-center justify-center"><i class="fa-brands fa-bitcoin"></i></span>
+                    <div class="flex-1">
+                        <span class="block text-white font-black">CoinPayments</span>
+                        <span class="block text-gray-500 text-[10px]" data-i18n="coinpaymentsSubtitle">دفع بالعملات الرقمية</span>
+                    </div>
+                </div>
+                <div>
+                    <label for="coinpaymentsAmount" data-i18n="coinpaymentsAmountLabel" class="block text-gray-400 text-[10px] mb-1">مبلغ الإيداع (USD)</label>
+                    <input id="coinpaymentsAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="10" class="w-full bg-[#101010] border border-[#242424] rounded-xl px-3 py-2.5 text-white font-bold outline-none focus:border-[#f7931a]">
+                </div>
+                <button id="coinpaymentsPayBtn" type="button" onclick="startCoinPaymentsCheckout()" data-i18n="coinpaymentsPayBtn" class="w-full py-3 bg-[#f7931a] text-black font-black rounded-xl hover:bg-[#e08312] transition cursor-pointer">الدفع عبر CoinPayments</button>
+                <button type="button" onclick="openTelegramRequest('deposit')" data-i18n="paymentProofBtn" class="w-full py-2.5 bg-[#121212] text-gray-300 border border-[#242424] font-black rounded-xl hover:bg-[#1c1c1c] transition cursor-pointer">إرسال إثبات الدفع</button>
+            </div>
         </div>
     </div>
 
@@ -1439,6 +1466,17 @@
                 deviceRestrictionAdminOnly: "هذا الإجراء متاح لمالك المنصة فقط.",
                 deviceAccountStorageTitle: "تعذر حفظ قيد الحساب",
                 refreshAdminUsersBtn: "تحديث",
+                menuPaymentGateway: "بوابة الدفع",
+                paymentGatewayTitle: "بوابة الدفع",
+                paymentGatewayDesc: "اختر وسيلة الدفع وأكمل العملية، ثم أرسل إثبات الدفع للإدارة لإضافة الرصيد إلى حسابك.",
+                coinpaymentsSubtitle: "دفع بالعملات الرقمية",
+                coinpaymentsAmountLabel: "مبلغ الإيداع (USD)",
+                coinpaymentsPayBtn: "الدفع عبر CoinPayments",
+                coinpaymentsOpening: "جارٍ فتح صفحة الدفع...",
+                coinpaymentsInvalidAmount: "أدخل مبلغ إيداع صحيحًا (1 دولار على الأقل).",
+                coinpaymentsError: "تعذر إنشاء عملية الدفع. حاول مرة أخرى أو تواصل مع الإدارة.",
+                coinpaymentsNotConfigured: "بوابة CoinPayments غير مُعدّة بعد. تواصل مع الإدارة.",
+                paymentProofBtn: "إرسال إثبات الدفع",
                 deviceAccountStorageMessage: "فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.",
                 deviceAccountMismatchTitle: "الحساب مرتبط بمتصفح آخر",
                 deviceAccountMismatchMessage: "لا يمكن تسجيل الدخول إلى حساب مختلف من هذا المتصفح.",
@@ -1784,6 +1822,17 @@
                 deviceRestrictionAdminOnly: "This action is available to the platform owner only.",
                 deviceAccountStorageTitle: "Could Not Save Account Restriction",
                 refreshAdminUsersBtn: "Refresh",
+                menuPaymentGateway: "Payment Gateway",
+                paymentGatewayTitle: "Payment Gateway",
+                paymentGatewayDesc: "Choose a payment method and complete the payment, then send the proof to the admin to credit your balance.",
+                coinpaymentsSubtitle: "Pay with cryptocurrency",
+                coinpaymentsAmountLabel: "Deposit amount (USD)",
+                coinpaymentsPayBtn: "Pay with CoinPayments",
+                coinpaymentsOpening: "Opening the payment page...",
+                coinpaymentsInvalidAmount: "Enter a valid deposit amount (1 USD or more).",
+                coinpaymentsError: "Could not create the payment. Try again or contact the admin.",
+                coinpaymentsNotConfigured: "CoinPayments is not set up yet. Please contact the admin.",
+                paymentProofBtn: "Send payment proof",
                 deviceAccountStorageMessage: "Enable browser local storage and try again.",
                 deviceAccountMismatchTitle: "Account Is Bound to Another Browser",
                 deviceAccountMismatchMessage: "You cannot sign in to a different account from this browser.",
@@ -2645,6 +2694,8 @@
         }
 
         const OWNER_EMAIL = "ahmed748613@gmail.com";
+        // Invoices are created server-side (see server/server.js) so the CoinPayments secret never reaches the browser.
+        const COINPAYMENTS_INVOICE_ENDPOINT = '/api/coinpayments/invoice';
         const ACTIVE_CAPITAL_THRESHOLD = 100.00;
         const DEVICE_REGISTRATION_LOCK_KEY = 'voltex_device_registration_account';
         const DEVICE_ACCOUNT_RESTRICTIONS_KEY = 'voltex_device_account_restrictions';
@@ -4829,6 +4880,52 @@
         window.openWithdrawModal = function() {
             const mEl = document.getElementById('withdrawModal');
             if (mEl) mEl.classList.remove('hidden');
+        };
+
+        window.openPaymentGatewayModal = function() {
+            const mEl = document.getElementById('paymentGatewayModal');
+            if (mEl) mEl.classList.remove('hidden');
+        };
+
+        window.startCoinPaymentsCheckout = async function() {
+            const inputEl = document.getElementById('coinpaymentsAmount');
+            const btnEl = document.getElementById('coinpaymentsPayBtn');
+            const amount = Number(String((inputEl && inputEl.value) || '').trim());
+            if (!Number.isFinite(amount) || amount < 1) {
+                window.showSystemAlert(window.t('paymentGatewayTitle'), window.t('coinpaymentsInvalidAmount'), false);
+                return;
+            }
+            // Open the tab on the click itself so popup blockers do not stop it while the invoice is created.
+            const payWindow = window.open('', '_blank');
+            const originalBtnHtml = btnEl ? btnEl.innerHTML : '';
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.classList.add('opacity-60');
+                btnEl.innerText = window.t('coinpaymentsOpening');
+            }
+            try {
+                const activeUser = typeof getEffectiveClientUser === 'function' ? getEffectiveClientUser() : null;
+                const response = await fetch(COINPAYMENTS_INVOICE_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: amount.toFixed(2), email: (activeUser && activeUser.email) || '' })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.checkoutUrl) {
+                    throw new Error(data.error === 'coinpayments_not_configured' ? window.t('coinpaymentsNotConfigured') : window.t('coinpaymentsError'));
+                }
+                if (payWindow) payWindow.location.replace(data.checkoutUrl);
+                else window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer');
+            } catch (e) {
+                if (payWindow) payWindow.close();
+                window.showSystemAlert(window.t('paymentGatewayTitle'), (e && e.message) || window.t('coinpaymentsError'), false);
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.classList.remove('opacity-60');
+                    btnEl.innerHTML = originalBtnHtml;
+                }
+            }
         };
 
         window.confirmWithdraw = function() {
