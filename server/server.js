@@ -22,11 +22,22 @@ const MAX_BODY_BYTES = 8 * 1024;
 const MIN_AMOUNT = 1;
 const MAX_AMOUNT = 100000;
 
+// The page can be served from another origin (e.g. GitHub Pages) and call this
+// service directly, so every answer carries permissive CORS headers. No cookies or
+// credentials are involved, so a wildcard origin adds no session risk.
+const CORS_HEADERS = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400'
+};
+
 function send(res, status, payload) {
     const body = JSON.stringify(payload);
     res.writeHead(status, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
+        ...CORS_HEADERS,
         'Content-Length': Buffer.byteLength(body)
     });
     res.end(body);
@@ -116,6 +127,11 @@ async function createInvoice(amount, email) {
 
 const server = http.createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
+
+    if (req.method === 'OPTIONS') {
+        res.writeHead(204, CORS_HEADERS);
+        return res.end();
+    }
 
     if (req.method === 'GET' && path === '/health') {
         return send(res, 200, { status: 'ok' });

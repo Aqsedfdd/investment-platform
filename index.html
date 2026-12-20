@@ -1481,6 +1481,7 @@
                 coinpaymentsInvalidAmount: "أدخل مبلغ إيداع صحيحًا (1 دولار على الأقل).",
                 coinpaymentsError: "تعذر إنشاء عملية الدفع. حاول مرة أخرى أو تواصل مع الإدارة.",
                 coinpaymentsNotConfigured: "بوابة CoinPayments غير مُعدّة بعد. تواصل مع الإدارة.",
+                coinpaymentsUnavailable: "خدمة الدفع غير متاحة على هذا النشر. تواصل مع الإدارة.",
                 paymentProofBtn: "إرسال إثبات الدفع",
                 deviceAccountStorageMessage: "فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.",
                 deviceAccountMismatchTitle: "الحساب مرتبط بمتصفح آخر",
@@ -1841,6 +1842,7 @@
                 coinpaymentsInvalidAmount: "Enter a valid deposit amount (1 USD or more).",
                 coinpaymentsError: "Could not create the payment. Try again or contact the admin.",
                 coinpaymentsNotConfigured: "CoinPayments is not set up yet. Please contact the admin.",
+                coinpaymentsUnavailable: "The payment service is not reachable on this deployment. Please contact the admin.",
                 paymentProofBtn: "Send payment proof",
                 deviceAccountStorageMessage: "Enable browser local storage and try again.",
                 deviceAccountMismatchTitle: "Account Is Bound to Another Browser",
@@ -2547,9 +2549,18 @@
         // so no key is hardcoded in this page. Empty values disable cloud sync.
         let SUPABASE_URL = "";
         let SUPABASE_PUBLISHABLE_KEY = "";
+        // The API service answers under /api on the same origin (the dev server proxies
+        // it). A static-only host such as GitHub Pages has no /api, so it can point at a
+        // hosted copy of server/server.js by setting
+        // `window.VOLTEX_API_BASE = 'https://your-api-host'` before this module runs.
+        function getApiBase() {
+            try { return String(window.VOLTEX_API_BASE || '').trim().replace(/\/+$/, ''); }
+            catch (e) { return ''; }
+        }
+        function apiUrl(path) { return getApiBase() + path; }
         const supabaseConfigReady = (async () => {
             try {
-                const res = await fetch('/api/config', { cache: 'no-store' });
+                const res = await fetch(apiUrl('/api/config'), { cache: 'no-store' });
                 if (!res.ok) return;
                 const cfg = await res.json();
                 SUPABASE_URL = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
@@ -2722,7 +2733,7 @@
 
         const OWNER_EMAIL = "ahmed748613@gmail.com";
         // Invoices are created server-side (see server/server.js) so the CoinPayments secret never reaches the browser.
-        const COINPAYMENTS_INVOICE_ENDPOINT = '/api/coinpayments/invoice';
+        const COINPAYMENTS_INVOICE_PATH = '/api/coinpayments/invoice';
         const ACTIVE_CAPITAL_THRESHOLD = 100.00;
         const DEVICE_REGISTRATION_LOCK_KEY = 'voltex_device_registration_account';
         const DEVICE_ACCOUNT_RESTRICTIONS_KEY = 'voltex_device_account_restrictions';
@@ -4932,13 +4943,20 @@
             }
             try {
                 const activeUser = typeof getEffectiveClientUser === 'function' ? getEffectiveClientUser() : null;
-                const response = await fetch(COINPAYMENTS_INVOICE_ENDPOINT, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ amount: amount.toFixed(2), email: (activeUser && activeUser.email) || '' })
-                });
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok || !data.checkoutUrl) {
+                let response;
+                try {
+                    response = await fetch(apiUrl(COINPAYMENTS_INVOICE_PATH), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ amount: amount.toFixed(2), email: (activeUser && activeUser.email) || '' })
+                    });
+                } catch (netErr) {
+                    // No HTTP answer at all: the payment service is not reachable here.
+                    throw new Error(window.t('coinpaymentsUnavailable'));
+                }
+                const data = await response.json().catch(() => null);
+                if (!response.ok || !data || !data.checkoutUrl) {
+                    if (!data) throw new Error(window.t('coinpaymentsUnavailable'));
                     throw new Error(data.error === 'coinpayments_not_configured' ? window.t('coinpaymentsNotConfigured') : window.t('coinpaymentsError'));
                 }
                 if (payWindow) payWindow.location.replace(data.checkoutUrl);
