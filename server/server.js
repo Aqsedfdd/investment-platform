@@ -121,6 +121,16 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, { status: 'ok' });
     }
 
+    // Runtime config for the static page. The Supabase URL and its publishable
+    // (anon) key are meant to reach browsers, so they are served from here
+    // instead of being hardcoded in index.html; rotating them needs no redeploy.
+    if (req.method === 'GET' && path === '/api/config') {
+        return send(res, 200, {
+            supabaseUrl: (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, ''),
+            supabaseAnonKey: (process.env.SUPABASE_ANON_KEY || '').trim()
+        });
+    }
+
     if (req.method === 'POST' && path === '/api/coinpayments/invoice') {
         if (!CLIENT_ID || !CLIENT_SECRET) {
             return send(res, 503, { error: 'coinpayments_not_configured' });

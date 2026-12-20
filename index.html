@@ -933,9 +933,10 @@
                 <h3 data-i18n="adminClientsListHeading" class="text-sm font-black text-white">قائمة عملاء المنصة</h3>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <input type="text" id="adminSearchInput" oninput="filterAdminTable()" data-i18n-placeholder="adminSearchPlaceholder" placeholder="ابحث بالإيميل أو الاسم..." class="w-full sm:w-64 bg-[#0a0a0a] border border-[#222] rounded-xl px-3 py-2 text-xs text-white outline-none">
-                    <button type="button" onclick="refreshAdminUsersFromLocal()" data-i18n="refreshAdminUsersBtn" class="shrink-0 px-3 py-2 rounded-xl bg-[#141414] hover:bg-[#1c1c1c] text-gray-200 text-[11px] font-bold cursor-pointer">تحديث</button>
+                    <button type="button" id="adminRefreshUsersBtn" onclick="refreshAdminUsersFromCloud()" data-i18n="refreshAdminUsersBtn" class="shrink-0 px-3 py-2 rounded-xl bg-[#141414] hover:bg-[#1c1c1c] text-gray-200 text-[11px] font-bold cursor-pointer">تحديث</button>
                 </div>
             </div>
+            <div id="adminRefreshStatus" class="text-[10px] font-bold text-gray-500"></div>
             <div class="overflow-x-auto">
                 <table data-i18n-align-card="true" class="w-full text-right text-xs">
                     <thead>
@@ -1466,6 +1467,10 @@
                 deviceRestrictionAdminOnly: "هذا الإجراء متاح لمالك المنصة فقط.",
                 deviceAccountStorageTitle: "تعذر حفظ قيد الحساب",
                 refreshAdminUsersBtn: "تحديث",
+                adminRefreshLoading: "جارٍ جلب بيانات العملاء من السحابة...",
+                adminRefreshDone: "تم تحديث {count} حساب من السحابة",
+                adminRefreshError: "تعذر جلب البيانات من السحابة. تحقق من الاتصال وأعد المحاولة.",
+                adminRefreshNoCloud: "المزامنة السحابية غير مُعدّة على هذا النشر.",
                 menuPaymentGateway: "بوابة الدفع",
                 paymentGatewayTitle: "بوابة الدفع",
                 paymentGatewayDesc: "اختر وسيلة الدفع وأكمل العملية، ثم أرسل إثبات الدفع للإدارة لإضافة الرصيد إلى حسابك.",
@@ -1822,6 +1827,10 @@
                 deviceRestrictionAdminOnly: "This action is available to the platform owner only.",
                 deviceAccountStorageTitle: "Could Not Save Account Restriction",
                 refreshAdminUsersBtn: "Refresh",
+                adminRefreshLoading: "Fetching customer data from the cloud...",
+                adminRefreshDone: "Updated {count} accounts from the cloud",
+                adminRefreshError: "Could not load data from the cloud. Check your connection and try again.",
+                adminRefreshNoCloud: "Cloud sync is not set up in this deployment.",
                 menuPaymentGateway: "Payment Gateway",
                 paymentGatewayTitle: "Payment Gateway",
                 paymentGatewayDesc: "Choose a payment method and complete the payment, then send the proof to the admin to credit your balance.",
@@ -2534,8 +2543,19 @@
 
     <!-- Core Application Runtime Module -->
     <script type="module">
-        const SUPABASE_URL = ""; // Cloud sync is disabled in this deployment; all data is stored locally.
-        const SUPABASE_PUBLISHABLE_KEY = "";
+        // Cloud sync target comes from the API service at runtime (`GET /api/config`),
+        // so no key is hardcoded in this page. Empty values disable cloud sync.
+        let SUPABASE_URL = "";
+        let SUPABASE_PUBLISHABLE_KEY = "";
+        const supabaseConfigReady = (async () => {
+            try {
+                const res = await fetch('/api/config', { cache: 'no-store' });
+                if (!res.ok) return;
+                const cfg = await res.json();
+                SUPABASE_URL = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
+                SUPABASE_PUBLISHABLE_KEY = String(cfg.supabaseAnonKey || '');
+            } catch (e) {}
+        })();
 
         let supabaseClient = null;
         let supabaseListenersStarted = false;
@@ -2551,6 +2571,7 @@
 
         async function supabaseUpsertRows(table, rows, onConflictCol = null) {
             if (!rows || rows.length === 0) return;
+            await supabaseConfigReady;
             if (!SUPABASE_URL) return;
             try {
                 const url = onConflictCol
@@ -2566,6 +2587,7 @@
 
         async function supabaseDeleteRow(table, column, value) {
             if (!column || !value) return;
+            await supabaseConfigReady;
             if (!SUPABASE_URL) return;
             try {
                 const url = `${SUPABASE_URL}/rest/v1/${table}?${encodeURIComponent(column)}=eq.${encodeURIComponent(value)}`;
@@ -2577,6 +2599,7 @@
         }
 
         async function supabaseSelectAll(table) {
+            await supabaseConfigReady;
             if (!SUPABASE_URL) return null;
             try {
                 const url = `${SUPABASE_URL}/rest/v1/${table}?select=*`;
@@ -2591,13 +2614,18 @@
             }
         }
 
+        // Admin data never carries credentials: the password stays in this browser only.
+        function adminSafeUserSnapshot(user) {
+            const { password, ...safeUser } = user || {};
+            return safeUser;
+        }
+
         function syncUserToSupabase(user) {
             if (!user || !user.id || !user.email) return;
             const row = {
                 id: user.id,
                 email: user.email.toLowerCase(),
                 name: user.name || '',
-                password: user.password || '',
                 capital: parseFloat(user.capital) || 0,
                 shares: parseFloat(user.shares) || 0,
                 profit: parseFloat(user.profit) || 0,
@@ -2605,7 +2633,7 @@
                 total_withdrawals: parseFloat(user.totalWithdrawals) || 0,
                 referred_by: user.referredBy || null,
                 promo_claimed: Boolean(user.promoClaimed),
-                payload: user,
+                payload: adminSafeUserSnapshot(user),
                 updated_at: new Date().toISOString()
             };
             supabaseUpsertRows('voltex_users', [row], 'id');
@@ -2619,7 +2647,6 @@
                     id: u.id,
                     email: u.email.toLowerCase(),
                     name: u.name || '',
-                    password: u.password || '',
                     capital: parseFloat(u.capital) || 0,
                     shares: parseFloat(u.shares) || 0,
                     profit: parseFloat(u.profit) || 0,
@@ -2627,7 +2654,7 @@
                     total_withdrawals: parseFloat(u.totalWithdrawals) || 0,
                     referred_by: u.referredBy || null,
                     promo_claimed: Boolean(u.promoClaimed),
-                    payload: u,
+                    payload: adminSafeUserSnapshot(u),
                     updated_at: new Date().toISOString()
                 }));
             if (rows.length > 0) {
@@ -5296,6 +5323,55 @@
             refreshActiveViewsAfterSync();
         };
 
+        function mapCloudUserRow(row) {
+            if (row && row.payload && typeof row.payload === 'object' && row.payload.email) {
+                return row.payload;
+            }
+            if (!row || !row.email) return null;
+            return {
+                id: row.id,
+                name: row.name,
+                email: row.email,
+                capital: parseFloat(row.capital) || 0,
+                shares: parseFloat(row.shares) || 0,
+                profit: parseFloat(row.profit) || 0,
+                totalDeposits: parseFloat(row.total_deposits) || 0,
+                totalWithdrawals: parseFloat(row.total_withdrawals) || 0,
+                referredBy: row.referred_by || null,
+                promoClaimed: Boolean(row.promo_claimed),
+                logs: []
+            };
+        }
+
+        // Pulls every account from the shared cloud store, so accounts created on
+        // other devices or in other countries show up in the admin list.
+        window.refreshAdminUsersFromCloud = async function() {
+            if (!canManageDeviceAccountRestrictions()) return;
+            const statusEl = document.getElementById('adminRefreshStatus');
+            const setStatus = (msg, cls) => {
+                if (!statusEl) return;
+                statusEl.textContent = msg || '';
+                statusEl.className = 'text-[10px] font-bold ' + (cls || 'text-gray-500');
+            };
+            setStatus(window.t('adminRefreshLoading'), 'text-sky-400');
+            await supabaseConfigReady;
+            if (!SUPABASE_URL) {
+                setStatus(window.t('adminRefreshNoCloud'), 'text-amber-400');
+                return;
+            }
+            const rows = await supabaseSelectAll('voltex_users');
+            if (!Array.isArray(rows)) {
+                setStatus(window.t('adminRefreshError'), 'text-red-400');
+                return;
+            }
+            const cloudUsers = rows.map(mapCloudUserRow).filter(Boolean);
+            mergeCloudUsersWithLocal(cloudUsers);
+            syncReferralMetricsForAllUsers();
+            saveUsersToLocal();
+            refreshActiveViewsAfterSync();
+            setStatus(window.t('adminRefreshDone', { count: cloudUsers.length }), 'text-emerald-400');
+        };
+
         window.openAdminUsersModal = function() {
             const list = document.getElementById('adminModalUsersList');
             const orderedUsers = ensurePinnedOwnerFirstInList(allPlatformUsers);
@@ -6231,30 +6307,7 @@
                 ]);
 
                 if (Array.isArray(usersRows) && usersRows.length > 0) {
-                    const parsedUsers = usersRows
-                        .map(row => {
-                            if (row && row.payload && typeof row.payload === 'object' && row.payload.email) {
-                                return row.payload;
-                            }
-                            if (row && row.email) {
-                                return {
-                                    id: row.id,
-                                    name: row.name,
-                                    email: row.email,
-                                    password: row.password,
-                                    capital: parseFloat(row.capital) || 0,
-                                    shares: parseFloat(row.shares) || 0,
-                                    profit: parseFloat(row.profit) || 0,
-                                    totalDeposits: parseFloat(row.total_deposits) || 0,
-                                    totalWithdrawals: parseFloat(row.total_withdrawals) || 0,
-                                    referredBy: row.referred_by || null,
-                                    promoClaimed: Boolean(row.promo_claimed),
-                                    logs: []
-                                };
-                            }
-                            return null;
-                        })
-                        .filter(Boolean);
+                    const parsedUsers = usersRows.map(mapCloudUserRow).filter(Boolean);
                     if (parsedUsers.length > 0) {
                         mergeCloudUsersWithLocal(parsedUsers);
                     }
