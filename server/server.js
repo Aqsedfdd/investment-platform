@@ -61,18 +61,22 @@ function signRequest(method, url, payloadString) {
 async function createInvoice(amount, email) {
     const amountText = amount.toFixed(2);
     const orderRef = 'VOLTEX-' + Date.now();
+    // Shape taken from the official SDK example (docs.coinpayments.net/api/sdk):
+    // currency is a currency ID ("5057" = USD), each line item carries a nested
+    // quantity object, and the invoice totals live under `amount`.
     const invoice = {
-        currency: 'USD',
+        currency: '5057',
         items: [
             {
                 name: 'VOLTEX-Q account deposit',
                 amount: amountText,
-                value: 1,
-                type: 'quantity'
+                quantity: { value: 1, type: 'quantity' }
             }
         ],
-        subtotal: amountText,
-        total: amountText,
+        amount: {
+            breakdown: { subtotal: amountText },
+            total: amountText
+        },
         invoiceId: orderRef,
         customId: orderRef,
         notesToRecipient: 'VOLTEX-Q deposit ' + orderRef + '. Send the payment proof to the admin to credit your balance.'
@@ -100,7 +104,8 @@ async function createInvoice(amount, email) {
         return { error: 'coinpayments_error', status: upstream.status, detail: String(detail).slice(0, 300) };
     }
 
-    const result = (data && data.invoice) || data || {};
+    // The API answers 201 with { invoices: [ { id, link, checkoutLink } ] }.
+    const result = (data && data.invoices && data.invoices[0]) || (data && data.invoice) || data || {};
     const checkoutUrl = result.checkoutLink || result.link || null;
     if (!checkoutUrl) {
         console.error('coinpayments invoice missing checkout link', JSON.stringify(data));
