@@ -1,0 +1,24 @@
+# Render Blueprint: hosts server/server.js (the CoinPayments invoice service) so the
+# static page on GitHub Pages can create payment invoices.
+#
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repository.
+# The four variables below have no values here on purpose: Render asks for them
+# during the first deploy and stores them encrypted.
+services:
+  - type: web
+    name: voltex-payments
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: "echo no build step"
+    startCommand: "node server.js"
+    healthCheckPath: /health
+    envVars:
+      - key: COINPAYMENTS_CLIENT_ID
+        sync: false
+      - key: COINPAYMENTS_SECRET_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false

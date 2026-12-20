@@ -22,11 +22,22 @@ const MAX_BODY_BYTES = 8 * 1024;
 const MIN_AMOUNT = 1;
 const MAX_AMOUNT = 100000;
 
+// The page can be served from another origin (e.g. GitHub Pages) and call this
+// service directly, so every answer carries permissive CORS headers. No cookies or
+// credentials are involved, so a wildcard origin adds no session risk.
+const CORS_HEADERS = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400'
+};
+
 function send(res, status, payload) {
     const body = JSON.stringify(payload);
     res.writeHead(status, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
+        ...CORS_HEADERS,
         'Content-Length': Buffer.byteLength(body)
     });
     res.end(body);
@@ -61,18 +72,22 @@ function signRequest(method, url, payloadString) {
 async function createInvoice(amount, email) {
     const amountText = amount.toFixed(2);
     const orderRef = 'VOLTEX-' + Date.now();
+    // Shape taken from the official SDK example (docs.coinpayments.net/api/sdk):
+    // currency is a currency ID ("5057" = USD), each line item carries a nested
+    // quantity object, and the invoice totals live under `amount`.
     const invoice = {
-        currency: 'USD',
+        currency: '5057',
         items: [
             {
                 name: 'VOLTEX-Q account deposit',
                 amount: amountText,
-                value: 1,
-                type: 'quantity'
+                quantity: { value: 1, type: 'quantity' }
             }
         ],
-        subtotal: amountText,
-        total: amountText,
+        amount: {
+            breakdown: { subtotal: amountText },
+            total: amountText
+        },
         invoiceId: orderRef,
         customId: orderRef,
         notesToRecipient: 'VOLTEX-Q deposit ' + orderRef + '. Send the payment proof to the admin to credit your balance.'
@@ -100,7 +115,8 @@ async function createInvoice(amount, email) {
         return { error: 'coinpayments_error', status: upstream.status, detail: String(detail).slice(0, 300) };
     }
 
-    const result = (data && data.invoice) || data || {};
+    // The API answers 201 with { invoices: [ { id, link, checkoutLink } ] }.
+    const result = (data && data.invoices && data.invoices[0]) || (data && data.invoice) || data || {};
     const checkoutUrl = result.checkoutLink || result.link || null;
     if (!checkoutUrl) {
         console.error('coinpayments invoice missing checkout link', JSON.stringify(data));
@@ -112,8 +128,23 @@ async function createInvoice(amount, email) {
 const server = http.createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
 
+    if (req.method === 'OPTIONS') {
+        res.writeHead(204, CORS_HEADERS);
+        return res.end();
+    }
+
     if (req.method === 'GET' && path === '/health') {
         return send(res, 200, { status: 'ok' });
+    }
+
+    // Runtime config for the static page. The Supabase URL and its publishable
+    // (anon) key are meant to reach browsers, so they are served from here
+    // instead of being hardcoded in index.html; rotating them needs no redeploy.
+    if (req.method === 'GET' && path === '/api/config') {
+        return send(res, 200, {
+            supabaseUrl: (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, ''),
+            supabaseAnonKey: (process.env.SUPABASE_ANON_KEY || '').trim()
+        });
     }
 
     if (req.method === 'POST' && path === '/api/coinpayments/invoice') {
